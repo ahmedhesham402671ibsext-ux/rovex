@@ -1,1413 +1,504 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" class="dark">
+<html lang="en" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ROVEX | Luxury Men's Accessories</title>
-    <!-- Load Google Fonts: Plus Jakarta Sans & Orbitron for metallic luxury look -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Load Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Load Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        display: ['Orbitron', 'sans-serif'],
-                    },
-                    colors: {
-                        rovex: {
-                            bg: '#070B14',
-                            surface: '#0B111E',
-                            card: '#111927',
-                            cardHover: '#162033',
-                            border: '#1E2D4A',
-                            blue: '#0088FF',
-                            cyan: '#00B4FF',
-                            blueDark: '#0055B3'
-                        }
-                    },
-                    boxShadow: {
-                        'neon': '0 0 15px rgba(0, 136, 255, 0.35), inset 0 0 10px rgba(0, 180, 255, 0.1)',
-                        'neon-strong': '0 0 25px rgba(0, 180, 255, 0.6)',
-                        'card-glow': '0 10px 30px -10px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 136, 255, 0.08)'
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #070B14;
-            color: #FFFFFF;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            overflow-x: hidden;
-        }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #070B14;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1E2D4A;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #0088FF;
-        }
-        /* Metallic Blue Chrome Text Effect */
-        .rovex-chrome-text {
-            background: linear-gradient(180deg, #FFFFFF 0%, #99D6FF 45%, #0088FF 60%, #003377 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 14px rgba(0, 140, 255, 0.55));
-        }
-        .neon-border-card {
-            border: 1px solid rgba(0, 136, 255, 0.25);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .neon-border-card:hover {
-            border-color: rgba(0, 180, 255, 0.75);
-            box-shadow: 0 0 22px rgba(0, 136, 255, 0.25);
-        }
-        .hero-smoke-bg {
-            background: 
-                radial-gradient(circle at 75% 45%, rgba(0, 136, 255, 0.22) 0%, transparent 50%),
-                radial-gradient(circle at 20% 50%, rgba(0, 85, 179, 0.18) 0%, transparent 55%),
-                linear-gradient(135deg, #070B14 0%, #0D172A 50%, #070B14 100%);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROVEX | Modern Men's Accessories</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Space Grotesk', sans-serif; background-color: #07090e; color: #f8fafc; }
+    .neon-glow { box-shadow: 0 0 20px rgba(0, 210, 255, 0.35); }
+    .neon-text { text-shadow: 0 0 12px rgba(0, 210, 255, 0.6); }
+    .neon-border { border-color: #00d2ff; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-rovex-blue selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
 
-    <!-- ========================================== -->
-    <!-- TOP NAVIGATION BAR                         -->
-    <!-- ========================================== -->
-    <header class="sticky top-0 z-40 bg-rovex-bg/90 backdrop-blur-xl border-b border-rovex-border/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20 gap-4">
-                
-                <!-- Left: Circular Glowing Blue ROVEX Emblem Logo -->
-                <div class="flex items-center gap-3 cursor-pointer shrink-0 group" onclick="navigateToCategory('All')">
-                    <div class="relative w-14 h-14 rounded-full bg-gradient-to-b from-[#0a1930] to-[#040811] border-2 border-rovex-cyan shadow-neon flex flex-col items-center justify-center overflow-hidden group-hover:shadow-neon-strong transition-all">
-                        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,180,255,0.25),transparent_70%)]"></div>
-                        <!-- Crown SVG -->
-                        <svg class="w-4 h-4 text-rovex-cyan drop-shadow-[0_0_5px_#00B4FF] -mb-0.5 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <path d="M2 17L4 7L9 11L12 5L15 11L20 7L22 17H2Z" stroke-linejoin="round"/>
-                            <line x1="3" y1="20" x2="21" y2="20" stroke-linecap="round"/>
-                        </svg>
-                        <span class="font-display font-black text-[11px] tracking-wider rovex-chrome-text relative z-10 leading-none">ROVEX</span>
-                        <span class="text-[4.5px] text-blue-200/80 tracking-[0.14em] uppercase mt-0.5 relative z-10 font-bold">MEN'S ACCESSORIES</span>
-                    </div>
-                </div>
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-[#07090e]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <a href="#" onclick="switchView('store')" class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-bold text-black text-xl neon-glow">R</div>
+        <span class="text-2xl font-bold tracking-wider text-white">ROVEX</span>
+      </a>
 
-                <!-- Center Navigation Links -->
-                <nav id="main-nav-links" class="hidden lg:flex items-center gap-7 text-sm font-semibold">
-                    <button onclick="navigateToCategory('All')" data-nav="All" class="nav-link relative py-2 text-rovex-cyan font-bold transition-colors">
-                        Home
-                        <span class="nav-indicator absolute bottom-0 left-0 right-0 h-0.5 bg-rovex-cyan shadow-[0_0_8px_#00B4FF] rounded-full"></span>
-                    </button>
-                    <button onclick="navigateToCategory('Bags')" data-nav="Bags" class="nav-link relative py-2 text-gray-300 hover:text-white transition-colors">
-                        Bags
-                    </button>
-                    <button onclick="navigateToCategory('Wallets')" data-nav="Wallets" class="nav-link relative py-2 text-gray-300 hover:text-white transition-colors">
-                        Wallets
-                    </button>
-                    <button onclick="navigateToCategory('Caps')" data-nav="Caps" class="nav-link relative py-2 text-gray-300 hover:text-white transition-colors">
-                        Caps
-                    </button>
-                    <button onclick="navigateToCategory('Accessories')" data-nav="Accessories" class="nav-link relative py-2 text-gray-300 hover:text-white transition-colors">
-                        Accessories
-                    </button>
-                    <button onclick="navigateToCategory('Offers')" data-nav="Offers" class="nav-link relative py-2 text-gray-300 hover:text-rovex-cyan transition-colors flex items-center gap-1">
-                        <span>Offers</span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-rovex-cyan animate-ping"></span>
-                    </button>
-                </nav>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <button onclick="filterCategory('All')" class="hover:text-cyan-400 transition">All Gear</button>
+        <button onclick="filterCategory('Bags')" class="hover:text-cyan-400 transition">Bags</button>
+        <button onclick="filterCategory('Wallets')" class="hover:text-cyan-400 transition">Wallets</button>
+        <button onclick="filterCategory('Caps')" class="hover:text-cyan-400 transition">Caps</button>
+        <button onclick="filterCategory('Accessories')" class="hover:text-cyan-400 transition">Accessories</button>
+      </nav>
 
-                <!-- Right Controls: Admin Button, Search Bar, Cart Icon, Profile Icon -->
-                <div class="flex items-center gap-3 sm:gap-4">
-                    <!-- Admin & Inventory Toggle Button -->
-                    <button id="btn-toggle-admin" onclick="toggleViewMode()" class="px-3.5 sm:px-4 py-2 rounded-xl bg-rovex-surface hover:bg-rovex-blue/20 border border-rovex-cyan/70 shadow-neon text-xs sm:text-sm font-bold text-white transition-all flex items-center gap-2 whitespace-nowrap">
-                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-rovex-cyan"></i>
-                        <span id="admin-btn-label">Admin &amp; Inventory</span>
-                <!-- Right Controls: Search Bar, Cart Icon, Profile Icon (Admin button removed from public storefront) -->
-                <div class="flex items-center gap-3 sm:gap-4">
-                    <!-- Live Search Bar (Desktop) -->
-                    <div id="header-search-box" class="relative hidden md:block w-48 lg:w-64">
-                        <input type="text" id="store-search" oninput="handleSearchInput()" placeholder="Search..." class="w-full bg-rovex-card/90 border border-rovex-border focus:border-rovex-cyan rounded-xl py-2 pl-3.5 pr-9 text-xs text-white placeholder-gray-400 outline-none transition-all focus:shadow-neon">
-                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute right-3 top-2.5"></i>
-                    </div>
-
-                    <!-- Shopping Cart Icon with Live Badge -->
-                    <button onclick="toggleCart(true)" class="relative p-2.5 rounded-xl bg-rovex-card hover:bg-rovex-cardHover border border-rovex-border hover:border-rovex-cyan text-gray-200 hover:text-white transition-all group" aria-label="Shopping Cart">
-                        <i data-lucide="shopping-cart" class="w-5 h-5 group-hover:text-rovex-cyan transition-colors"></i>
-                        <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-rovex-blue text-white text-[11px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow-[0_0_10px_#0088FF]">0</span>
-                    </button>
-
-                    <!-- User Profile Icon -->
-                    <button onclick="showToast('Signed in as ROVEX VIP Member', 'info')" class="hidden sm:flex p-2.5 rounded-xl bg-rovex-card hover:bg-rovex-cardHover border border-rovex-border hover:border-rovex-cyan text-gray-200 hover:text-rovex-cyan transition-all" aria-label="User Profile">
-                        <i data-lucide="user-circle-2" class="w-5 h-5"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Floating Toast Notifications Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
-
-    <!-- ========================================== -->
-    <!-- 1. STOREFRONT VIEW                         -->
-    <!-- ========================================== -->
-    <main id="view-store" class="flex-1">
-        
-        <!-- HERO BANNER SECTION -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
-            <div class="relative rounded-3xl overflow-hidden border border-rovex-cyan/30 shadow-card-glow hero-smoke-bg">
-                <!-- Subtle grid & ambient light -->
-                <div class="absolute inset-0 opacity-15 bg-[linear-gradient(to_right,#0088FF_1px,transparent_1px),linear-gradient(to_bottom,#0088FF_1px,transparent_1px)] [background-size:48px_48px]"></div>
-                <div class="absolute -right-20 -top-20 w-96 h-96 bg-rovex-blue/20 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute left-1/4 -bottom-24 w-80 h-80 bg-rovex-cyan/15 rounded-full blur-3xl pointer-events-none"></div>
-
-                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center px-6 sm:px-12 py-12 lg:py-16">
-                    
-                    <!-- Left Side: Metallic ROVEX Logo + Crown, Headline, Subtitle, Shop Now -->
-                    <div class="lg:col-span-6 space-y-5 text-center lg:text-left">
-                        <!-- Stylized ROVEX Metallic Emblem with Crown -->
-                        <div class="inline-flex flex-col items-center lg:items-start">
-                            <div class="relative inline-block">
-                                <!-- Glowing Crown positioned above the V -->
-                                <svg class="w-10 h-10 text-rovex-cyan drop-shadow-[0_0_12px_#00B4FF] mx-auto lg:ml-[92px] -mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M2 17L4.5 7L9.5 11.5L12 4.5L14.5 11.5L19.5 7L22 17H2Z" stroke-linejoin="round"/>
-                                    <line x1="3" y1="20" x2="21" y2="20" stroke-linecap="round"/>
-                                </svg>
-                                <h1 class="font-display font-black text-5xl sm:text-6xl tracking-wider rovex-chrome-text select-none">
-                                    ROVEX
-                                </h1>
-                            </div>
-                        </div>
-
-                        <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white leading-tight tracking-tight">
-                            Luxury Men's Accessories
-                        </h2>
-
-                        <p class="text-blue-100/80 text-sm sm:text-base font-medium tracking-wide">
-                            Bags <span class="text-rovex-cyan mx-1.5">•</span> Wallets <span class="text-rovex-cyan mx-1.5">•</span> Caps <span class="text-rovex-cyan mx-1.5">•</span> Bold Modern Accessories
-                        </p>
-
-                        <div class="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-4">
-                            <button onclick="scrollToProducts()" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-rovex-blue to-rovex-cyan hover:from-rovex-cyan hover:to-rovex-blue text-white font-extrabold text-sm sm:text-base shadow-[0_0_25px_rgba(0,180,255,0.5)] hover:shadow-[0_0_35px_rgba(0,180,255,0.8)] transition-all transform hover:-translate-y-0.5 active:scale-95">
-                                Shop Now
-                            </button>
-                            <button onclick="navigateToCategory('Offers')" class="px-6 py-3.5 rounded-xl bg-rovex-card/80 hover:bg-rovex-card border border-rovex-border hover:border-rovex-cyan text-gray-200 font-bold text-sm transition-all">
-                                Explore Deals
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Right Side: Showcase Composition (Backpack, Wallet, Cap, Chain & Glowing ROVEX Badge) -->
-                    <div class="lg:col-span-6 relative">
-                        <div class="relative rounded-2xl overflow-hidden border border-rovex-cyan/25 bg-[#09101E]/90 p-5 sm:p-6 shadow-2xl">
-                            <!-- Ambient blue spotlight -->
-                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,136,255,0.22),transparent_70%)]"></div>
-                            
-                            <!-- Showcase Grid Composition -->
-                            <div class="relative z-10 grid grid-cols-3 gap-3 items-center">
-                                <!-- Left Mini Cards: Silver Chain & Leather Wallet -->
-                                <div class="space-y-3">
-                                    <div class="bg-rovex-card/90 rounded-xl p-2.5 border border-rovex-border/80 text-center group hover:border-rovex-cyan transition-all">
-                                        <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=400&q=80" alt="Silver Chain" class="w-full h-20 object-cover rounded-lg mb-1.5 group-hover:scale-105 transition-transform" onerror="this.src='https://placehold.co/300x200/111927/00B4FF?text=CHAIN'">
-                                        <span class="text-[10px] font-bold text-blue-200 uppercase tracking-wider">Crown Chain</span>
-                                    </div>
-                                    <div class="bg-rovex-card/90 rounded-xl p-2.5 border border-rovex-border/80 text-center group hover:border-rovex-cyan transition-all">
-                                        <img src="https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=400&q=80" alt="Leather Wallet" class="w-full h-20 object-cover rounded-lg mb-1.5 group-hover:scale-105 transition-transform" onerror="this.src='https://placehold.co/300x200/111927/00B4FF?text=WALLET'">
-                                        <span class="text-[10px] font-bold text-blue-200 uppercase tracking-wider">Slim Wallet</span>
-                                    </div>
-                                </div>
-
-                                <!-- Center Hero Piece: Urban Backpack -->
-                                <div class="bg-gradient-to-b from-rovex-card to-[#090F1C] rounded-2xl p-3 border border-rovex-cyan/40 shadow-neon text-center">
-                                    <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=500&q=80" alt="ROVEX Urban Backpack" class="w-full h-44 object-cover rounded-xl mb-2" onerror="this.src='https://placehold.co/400x500/111927/00B4FF?text=ROVEX+PACK'">
-                                    <span class="text-xs font-extrabold text-white block">Urban Pack</span>
-                                    <span class="text-[10px] text-rovex-cyan font-bold">2026 Signature</span>
-                                </div>
-
-                                <!-- Right Mini Cards: Glowing ROVEX Emblem Badge & Streetwear Cap -->
-                                <div class="space-y-3">
-                                    <!-- Glowing Circular ROVEX Emblem -->
-                                    <div class="bg-[#050912] rounded-xl p-3 border border-rovex-cyan/60 shadow-neon flex flex-col items-center justify-center h-28 relative overflow-hidden">
-                                        <div class="w-20 h-20 rounded-full border-2 border-rovex-cyan shadow-neon flex flex-col items-center justify-center bg-gradient-to-b from-[#0c2142] to-[#040811]">
-                                            <svg class="w-4 h-4 text-rovex-cyan -mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                                <path d="M2 17L4 7L9 11L12 5L15 11L20 7L22 17H2Z" stroke-linejoin="round"/>
-                                            </svg>
-                                            <span class="font-display font-black text-xs rovex-chrome-text">ROVEX</span>
-                                            <span class="text-[5px] text-blue-200 tracking-widest uppercase mt-0.5">OFFICIAL</span>
-                                        </div>
-                                    </div>
-                                    <div class="bg-rovex-card/90 rounded-xl p-2.5 border border-rovex-border/80 text-center group hover:border-rovex-cyan transition-all">
-                                        <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=400&q=80" alt="Streetwear Cap" class="w-full h-20 object-cover rounded-lg mb-1.5 group-hover:scale-105 transition-transform" onerror="this.src='https://placehold.co/300x200/111927/00B4FF?text=CAP'">
-                                        <span class="text-[10px] font-bold text-blue-200 uppercase tracking-wider">ROVEX Cap</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- BEST SELLING PRODUCTS SECTION -->
-        <section id="products-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16">
-            
-            <!-- Section Header & Filter Pills -->
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-                <div>
-                    <h2 id="section-heading" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                        Best Selling Products
-                    </h2>
-                    <p class="text-gray-400 text-xs sm:text-sm mt-1">Precision-crafted gear with real-time stock availability.</p>
-                </div>
-
-                <!-- Mobile Search Input -->
-                <div class="relative md:hidden w-full">
-                    <input type="text" id="mobile-store-search" oninput="syncMobileSearch(this.value)" placeholder="Search ROVEX gear..." class="w-full bg-rovex-card border border-rovex-border focus:border-rovex-cyan rounded-xl py-2.5 pl-4 pr-10 text-sm text-white outline-none">
-                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute right-3.5 top-3"></i>
-                </div>
-            </div>
-
-            <!-- Interactive Filter Pills -->
-            <div class="flex items-center gap-2.5 overflow-x-auto pb-4 mb-6 no-scrollbar" id="category-pills">
-                <button onclick="filterCategory('All')" data-cat="All" class="cat-pill px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-rovex-cyan text-slate-950 shadow-[0_0_15px_rgba(0,180,255,0.5)]">
-                    All
-                </button>
-                <button onclick="filterCategory('Bags')" data-cat="Bags" class="cat-pill px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-rovex-card text-gray-300 border border-rovex-border hover:border-rovex-cyan hover:text-white">
-                    Bags
-                </button>
-                <button onclick="filterCategory('Wallets')" data-cat="Wallets" class="cat-pill px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-rovex-card text-gray-300 border border-rovex-border hover:border-rovex-cyan hover:text-white">
-                    Wallets
-                </button>
-                <button onclick="filterCategory('Caps')" data-cat="Caps" class="cat-pill px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-rovex-card text-gray-300 border border-rovex-border hover:border-rovex-cyan hover:text-white">
-                    Caps
-                </button>
-                <button onclick="filterCategory('Accessories')" data-cat="Accessories" class="cat-pill px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-rovex-card text-gray-300 border border-rovex-border hover:border-rovex-cyan hover:text-white">
-                    Accessories
-                </button>
-                <button onclick="filterCategory('Offers')" data-cat="Offers" class="cat-pill px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-rovex-card text-gray-300 border border-rovex-border hover:border-rovex-cyan hover:text-white">
-                    Special Offers
-                </button>
-            </div>
-
-            <!-- 4-Column Product Grid -->
-            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Populated dynamically via JS -->
-            </div>
-        </section>
-    </main>
-
-    <!-- ========================================== -->
-    <!-- 2. ADMIN & INVENTORY MANAGEMENT VIEW       -->
-    <!-- ========================================== -->
-    <main id="view-admin" class="flex-1 hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        
-        <!-- Admin Header Bar -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-rovex-card p-6 rounded-2xl border border-rovex-cyan/30 shadow-card-glow">
-            <div class="space-y-2">
-                <div class="flex flex-wrap items-center gap-2 text-rovex-cyan text-xs font-bold uppercase tracking-wider">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Private Owner Portal • Live Inventory Sync</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">ROVEX Inventory &amp; Store Control</h2>
-                <p class="text-gray-400 text-sm">Manage stock levels, update EGP pricing, add new products, and track incoming customer orders.</p>
-                
-                <!-- Copyable Direct Admin URL Badge -->
-                <div class="pt-1 flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-semibold text-gray-400">Direct Admin URL:</span>
-                    <div class="inline-flex items-center gap-2 bg-rovex-surface border border-rovex-cyan/40 rounded-xl px-3 py-1.5">
-                        <code id="admin-direct-url" class="text-xs text-rovex-cyan font-mono select-all">#admin</code>
-                        <button onclick="copyAdminLink()" class="px-2.5 py-1 rounded-lg bg-rovex-blue/20 hover:bg-rovex-blue text-rovex-cyan hover:text-white text-[11px] font-bold transition-all flex items-center gap-1">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                            <span>Copy Link</span>
-                        </button>
-                    </div>
-                    <span class="text-[11px] text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-lg">
-                        Alerts to: <strong>ahmedhesham80363@gmail.com</strong>
-                    </span>
-                </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 shrink-0">
-                <button onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl bg-rovex-surface hover:bg-red-950/40 text-gray-400 hover:text-red-400 border border-rovex-border text-xs font-bold transition-all flex items-center gap-2">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                    <span>Reset Demo Data</span>
-                </button>
-                <button onclick="exitAdminMode()" class="px-5 py-2.5 rounded-xl bg-rovex-blue hover:bg-rovex-cyan text-white font-bold text-xs sm:text-sm transition-all shadow-neon flex items-center gap-2">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    <span>Back to Storefront</span>
-                </button>
-            </div>
-        </div>
-        <!-- Cart Items List & Customer Details Form -->
-        <div class="flex-1 overflow-y-auto p-6 space-y-6">
-            <div id="cart-items-container" class="space-y-4">
-                <!-- Populated dynamically -->
-            </div>
-
-            <!-- Customer Checkout Form -->
-            <form id="checkout-customer-form" onsubmit="processCheckout(event)" class="bg-rovex-surface p-4 rounded-2xl border border-rovex-border space-y-3.5">
-                <div class="flex items-center justify-between border-b border-rovex-border pb-2.5">
-                    <h4 class="text-sm font-extrabold text-white flex items-center gap-2">
-                        <i data-lucide="truck" class="w-4 h-4 text-rovex-cyan"></i>
-                        <span>Delivery &amp; Contact Details</span>
-                    </h4>
-                    <span class="text-[10px] font-bold text-rovex-cyan uppercase tracking-wider">Required</span>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-gray-300 mb-1">Full Name *</label>
-                    <input type="text" id="cust-name" required placeholder="Enter your full name" class="w-full bg-rovex-card border border-rovex-border focus:border-rovex-cyan rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-gray-300 mb-1">Phone Number *</label>
-                    <input type="tel" id="cust-phone" required placeholder="e.g. 010XXXXXXXX" class="w-full bg-rovex-card border border-rovex-border focus:border-rovex-cyan rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-gray-300 mb-1">Delivery Address *</label>
-                    <input type="text" id="cust-address" required placeholder="City, Street, Building / Apartment" class="w-full bg-rovex-card border border-rovex-border focus:border-rovex-cyan rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-gray-300 mb-1">Order Notes (Optional)</label>
-                    <textarea id="cust-notes" rows="2" placeholder="Preferred delivery time or landmark..." class="w-full bg-rovex-card border border-rovex-border focus:border-rovex-cyan rounded-xl px-3.5 py-2 text-xs text-white outline-none resize-none"></textarea>
-                </div>
-            </form>
-        </div>
-
-        <!-- Cart Footer & Checkout -->
-        <div id="cart-footer" class="p-6 border-t border-rovex-border bg-rovex-surface space-y-4">
-            <div class="flex items-center justify-between text-gray-400 text-xs font-semibold">
-                <span>Express Delivery</span>
-                <span class="text-emerald-400 font-bold">FREE</span>
-            </div>
-            <div class="flex items-center justify-between text-lg font-extrabold text-white pt-2 border-t border-rovex-border">
-                <span>Subtotal:</span>
-                <span id="cart-total-price" class="text-rovex-cyan text-2xl">0 EGP</span>
-            </div>
-            <button type="submit" form="checkout-customer-form" id="btn-checkout" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-rovex-blue to-rovex-cyan hover:opacity-95 text-white font-extrabold text-sm sm:text-base shadow-neon transition-all flex items-center justify-center gap-2">
-                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                <span>Place Order Now</span>
-            </button>
-        </div>
-    </aside>
-
-    <!-- ========================================== -->
-    <!-- 4. ORDER CONFIRMATION MODAL                -->
-    <!-- ========================================== -->
-    <div id="order-confirm-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
-        <div class="bg-rovex-card border border-rovex-cyan/50 shadow-neon-strong rounded-3xl max-w-md w-full p-6 sm:p-8 text-center space-y-5">
-            <div class="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-400 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(16,185,129,0.3)]">
-                <i data-lucide="check-circle-2" class="w-9 h-9"></i>
-            </div>
-            <div>
-                <span id="modal-order-id" class="text-xs font-extrabold text-rovex-cyan uppercase tracking-widest">ORDER #RVX-000000</span>
-                <h3 class="text-2xl font-extrabold text-white mt-1">Order Confirmed!</h3>
-                <p id="modal-email-status" class="text-xs sm:text-sm text-gray-300 mt-2 leading-relaxed">
-                    Thank you! Your order details have been sent to <span class="text-rovex-cyan font-bold">ahmedhesham80363@gmail.com</span>.
-                </p>
-            </div>
-            <div id="modal-order-summary" class="bg-rovex-surface rounded-2xl p-4 border border-rovex-border text-left text-xs space-y-1.5 text-gray-300">
-                <!-- Summary populated dynamically -->
-            </div>
-            <button onclick="closeOrderModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-rovex-blue to-rovex-cyan text-white font-extrabold text-sm shadow-neon hover:opacity-95 transition-all">
-                Continue Shopping
-            </button>
-        </div>
+      <div class="flex items-center gap-4">
+        <button id="exitAdminBtn" onclick="exitAdmin()" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-400 border border-cyan-500/30">
+          ← Back to Store
+        </button>
+        <button onclick="toggleCart()" class="relative p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition">
+          <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+          <span id="cartCount" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-cyan-500 text-black text-xs font-bold flex items-center justify-center">0</span>
+        </button>
+      </div>
     </div>
-        const OWNER_EMAIL = 'ahmedhesham80363@gmail.com';
+  </header>
 
-        const STORAGE_KEYS = {
-            PRODUCTS: 'rovex_en_products_v2',
-            ORDERS: 'rovex_en_orders_v2',
-            CART: 'rovex_en_cart_v2'
-        };
-// ... existing code ... -->
-        // Initialize on load and listen for #admin hash routing
-        document.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            updateDirectAdminUrlDisplay();
-            syncRouteFromUrl();
-            updateCartUI();
-            lucide.createIcons();
-        });
+  <!-- STOREFRONT VIEW -->
+  <main id="storeView" class="flex-1">
+    <!-- Hero -->
+    <section class="relative overflow-hidden py-16 sm:py-24 border-b border-slate-800/60">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(0,210,255,0.12),transparent_50%)]"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold tracking-widest uppercase mb-6">
+          Next-Gen Men's Essentials
+        </span>
+        <h1 class="text-4xl sm:text-6xl font-bold tracking-tight text-white mb-6">
+          ENGINEERED FOR THE <span class="text-cyan-400 neon-text">MODERN EDGE</span>
+        </h1>
+        <p class="max-w-2xl mx-auto text-slate-400 text-lg mb-8">
+          Tactical bags, carbon-fiber wallets, and precision accessories built for durability and sharp aesthetics.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="filterCategory('All')" class="cat-btn active px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-bold text-sm transition">All</button>
+          <button onclick="filterCategory('Bags')" class="cat-btn px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 text-slate-300 font-medium text-sm transition">Bags</button>
+          <button onclick="filterCategory('Wallets')" class="cat-btn px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 text-slate-300 font-medium text-sm transition">Wallets</button>
+          <button onclick="filterCategory('Caps')" class="cat-btn px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 text-slate-300 font-medium text-sm transition">Caps</button>
+          <button onclick="filterCategory('Accessories')" class="cat-btn px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 text-slate-300 font-medium text-sm transition">Accessories</button>
+        </div>
+      </div>
+    </section>
 
-        window.addEventListener('hashchange', () => {
-            syncRouteFromUrl();
-        });
+    <!-- Catalog Grid -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div id="loadingIndicator" class="text-center py-12 text-cyan-400 font-medium">Loading live inventory...</div>
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+  </main>
 
-        function isAdminRouteActive() {
-            const hash = (window.location.hash || '').toLowerCase();
-            const params = new URLSearchParams(window.location.search);
-            return hash === '#admin' || hash.startsWith('#admin/') || params.get('admin') === 'true';
-        }
+  <!-- ADMIN DASHBOARD VIEW (#admin) -->
+  <section id="adminView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div>
+        <h2 class="text-3xl font-bold text-white">ROVEX Cloud Inventory</h2>
+        <p class="text-slate-400 text-sm mt-1">Changes sync live to all customers via Supabase.</p>
+      </div>
+      <button onclick="loadProducts()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 text-sm font-medium border border-slate-700">
+        ↻ Refresh Sync
+      </button>
+    </div>
 
-        function updateDirectAdminUrlDisplay() {
-            const urlEl = document.getElementById('admin-direct-url');
-            if (!urlEl) return;
-            const baseUrl = window.location.href.split('#')[0].split('?')[0];
-            urlEl.textContent = `${baseUrl}#admin`;
-        }
+    <!-- Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800">
+        <p class="text-slate-400 text-xs uppercase tracking-wider">Total Products</p>
+        <p id="statTotalProducts" class="text-3xl font-bold text-white mt-1">0</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800">
+        <p class="text-slate-400 text-xs uppercase tracking-wider">Total Units in Stock</p>
+        <p id="statTotalStock" class="text-3xl font-bold text-cyan-400 mt-1">0</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800">
+        <p class="text-slate-400 text-xs uppercase tracking-wider">Out of Stock Items</p>
+        <p id="statOutOfStock" class="text-3xl font-bold text-rose-400 mt-1">0</p>
+      </div>
+    </div>
 
-        function copyAdminLink() {
-            const baseUrl = window.location.href.split('#')[0].split('?')[0];
-            const adminUrl = `${baseUrl}#admin`;
-            const tempInput = document.createElement('input');
-            tempInput.value = adminUrl;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast('Admin direct link copied to clipboard!', 'success');
-        }
+    <!-- Add Product Form -->
+    <div class="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 mb-8">
+      <h3 class="text-lg font-bold text-white mb-4">Add New Product</h3>
+      <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+        <input id="pName" type="text" placeholder="Product Name" required class="lg:col-span-2 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        <select id="pCategory" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none">
+          <option value="Bags">Bags</option>
+          <option value="Wallets">Wallets</option>
+          <option value="Caps">Caps</option>
+          <option value="Accessories">Accessories</option>
+        </select>
+        <input id="pPrice" type="number" placeholder="Price (EGP)" required min="1" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        <input id="pStock" type="number" placeholder="Stock Qty" required min="0" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        <button type="submit" id="addBtn" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm transition">
+          + Add Product
+        </button>
+        <input id="pImage" type="url" placeholder="Image URL (https://...)" class="lg:col-span-5 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        <label class="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+          <input id="pOffer" type="checkbox" class="w-4 h-4 accent-cyan-500" /> Hot Offer
+        </label>
+      </form>
+    </div>
 
-        function syncRouteFromUrl() {
-            const shouldBeAdmin = isAdminRouteActive();
-            setAdminMode(shouldBeAdmin);
-        }
+    <!-- Inventory Table -->
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-slate-800 text-xs uppercase text-slate-400">
+            <th class="p-4">Product</th>
+            <th class="p-4">Category</th>
+            <th class="p-4">Price (EGP)</th>
+            <th class="p-4">Stock</th>
+            <th class="p-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adminTableBody" class="divide-y divide-slate-800/60 text-sm"></tbody>
+      </table>
+    </div>
+  </section>
 
-        function setAdminMode(enableAdmin) {
-            isAdminMode = enableAdmin;
-            const storeView = document.getElementById('view-store');
-            const adminView = document.getElementById('view-admin');
+  <!-- CART DRAWER -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCart()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#0b0f19] border-l border-slate-800 flex flex-col p-6">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <h3 class="text-xl font-bold text-white">Your Cart</h3>
+        <button onclick="toggleCart()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
+      </div>
 
-            if (isAdminMode) {
-                storeView.classList.add('hidden');
-                adminView.classList.remove('hidden');
-                updateDirectAdminUrlDisplay();
-                renderAdminDashboard();
-            } else {
-                adminView.classList.add('hidden');
-                storeView.classList.remove('hidden');
-                renderStorefront();
-            }
-            lucide.createIcons();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+      <div id="cartItems" class="flex-1 overflow-y-auto py-4 space-y-4"></div>
 
-        function exitAdminMode() {
-            // Clear #admin hash and ?admin=true parameter cleanly
-            const cleanUrl = window.location.href.split('#')[0].split('?')[0];
-            window.history.replaceState(null, '', cleanUrl);
-            setAdminMode(false);
-        }
-// ... existing code ... -->
-        function navigateToCategory(cat) {
-            if (isAdminMode) {
-                exitAdminMode();
-            }
-            filterCategory(cat);
-            if (cat !== 'All') {
-                scrollToProducts();
-            } else {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
+      <form id="checkoutForm" onsubmit="submitOrder(event)" class="pt-4 border-t border-slate-800 space-y-3">
+        <div class="flex justify-between text-lg font-bold text-white mb-2">
+          <span>Total:</span>
+          <span id="cartTotal" class="text-cyan-400">0 EGP</span>
+        </div>
+        <input id="custName" type="text" required placeholder="Full Name" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        <input id="custPhone" type="tel" required placeholder="Phone Number (01xxxxxxxxx)" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        <input id="custAddress" type="text" required placeholder="City & Delivery Address" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        <button type="submit" id="orderBtn" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm neon-glow transition">
+          Confirm Order (Cash on Delivery)
+        </button>
+      </form>
+    </div>
+  </div>
 
-        function syncMobileSearch(val) {
-            document.getElementById('store-search').value = val;
-            renderStorefront();
-        }
+  <!-- Order Success Modal -->
+  <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-sm w-full p-6 text-center">
+      <div class="w-14 h-14 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center mx-auto mb-4 text-2xl">✓</div>
+      <h3 class="text-xl font-bold text-white mb-2">Order Confirmed!</h3>
+      <p class="text-slate-400 text-sm mb-6">Thank you for shopping with ROVEX. We will contact you shortly to confirm delivery.</p>
+      <button onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-cyan-500 text-black font-bold text-sm">Done</button>
+    </div>
+  </div>
 
-        function handleSearchInput() {
-            if (isAdminMode) {
-                exitAdminMode();
-            }
-            const val = document.getElementById('store-search').value;
-            const mob = document.getElementById('mobile-store-search');
-            if (mob) mob.value = val;
-            renderStorefront();
-        }
-// ... existing code ... -->
-            const container = document.getElementById('cart-items-container');
-            const footer = document.getElementById('cart-footer');
-            const customerForm = document.getElementById('checkout-customer-form');
-            const totalEl = document.getElementById('cart-total-price');
+  <footer class="border-t border-slate-800/80 py-8 text-center text-slate-500 text-sm">
+    &copy; 2026 ROVEX Store. All rights reserved.
+  </footer>
 
-            if (cart.length === 0) {
-                container.innerHTML = `
-                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
-                        <div class="w-16 h-16 rounded-2xl bg-rovex-surface border border-rovex-border flex items-center justify-center text-rovex-cyan mb-4">
-                            <i data-lucide="shopping-bag" class="w-8 h-8"></i>
-                        </div>
-                        <h4 class="text-white font-bold text-lg">Your cart is empty</h4>
-                        <p class="text-gray-400 text-xs mt-1 max-w-xs">Explore ROVEX luxury bags, wallets, caps, and accessories to add items.</p>
-                    </div>
-                `;
-                footer.classList.add('hidden');
-                if (customerForm) customerForm.classList.add('hidden');
-                lucide.createIcons();
-                return;
-            }
+  <script>
+    // Supabase Configuration
+    const SUPABASE_URL = 'https://vvvaarjwsarytktjqthd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_VEgH06tM5xUV3A8k7gvO2A_CBq44L6S';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-            footer.classList.remove('hidden');
-            if (customerForm) customerForm.classList.remove('hidden');
-            let subtotal = 0;
-// ... existing code ... -->
-            totalEl.textContent = `${subtotal.toLocaleString()} EGP`;
-            lucide.createIcons();
-        }
+    let products = [];
+    let cart = JSON.parse(localStorage.getItem('rovex_cart') || '[]');
+    let currentCategory = 'All';
 
-        async function processCheckout(event) {
-            if (event) event.preventDefault();
-            if (cart.length === 0) return;
+    // Load Products from Supabase
+    async function loadProducts() {
+      const loader = document.getElementById('loadingIndicator');
+      if (loader) loader.classList.remove('hidden');
 
-            const customerName = document.getElementById('cust-name').value.trim();
-            const customerPhone = document.getElementById('cust-phone').value.trim();
-            const customerAddress = document.getElementById('cust-address').value.trim();
-            const customerNotes = document.getElementById('cust-notes').value.trim();
+      const { data, error } = await db
+        .from('products')
+        .select('*')
+        .order('id', { ascending: false });
 
-            if (!customerName || !customerPhone || !customerAddress) {
-                showToast('Please fill in your Name, Phone Number, and Address.', 'warning');
-                return;
-            }
+      if (loader) loader.classList.add('hidden');
 
-            for (const item of cart) {
-                const product = products.find(p => p.id === item.productId);
-                if (!product || product.stock < item.qty) {
-                    showToast(`Insufficient stock for "${product ? product.title : 'item'}".`, 'error');
-                    updateCartUI();
-                    return;
-                }
-            }
+      if (error) {
+        console.error('Supabase fetch error:', error);
+        document.getElementById('productGrid').innerHTML = `<p class="col-span-full text-center text-rose-400">Error loading products: ${error.message}</p>`;
+        return;
+      }
 
-            const submitBtn = document.getElementById('btn-checkout');
-            const originalBtnHtml = submitBtn.innerHTML;
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>Confirming &amp; Sending Order...</span>`;
-            lucide.createIcons();
+      products = data || [];
+      renderProducts();
+      renderAdmin();
+    }
 
-            let orderRevenue = 0;
-            const orderSummary = [];
+    // Render Storefront Grid
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const filtered = currentCategory === 'All'
+        ? products
+        : products.filter(p => p.category === currentCategory);
 
-            cart.forEach(item => {
-                const product = products.find(p => p.id === item.productId);
-                product.stock -= item.qty;
-                orderRevenue += product.price * item.qty;
-                orderSummary.push({
-                    title: product.title,
-                    qty: item.qty,
-                    price: product.price
-                });
-            });
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-10">No products found in this category.</p>`;
+        return;
+      }
 
-            const newOrder = {
-                id: 'RVX-' + Math.floor(100000 + Math.random() * 900000),
-                timestamp: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
-                customer: {
-                    name: customerName,
-                    phone: customerPhone,
-                    address: customerAddress,
-                    notes: customerNotes || 'None'
-                },
-                items: orderSummary,
-                total: orderRevenue
-            };
-
-            // Save order & updated stock locally
-            orders.unshift(newOrder);
-            cart = [];
-            saveProducts();
-            saveOrders();
-            saveCart();
-
-            // Dispatch automated order email notification to ahmedhesham80363@gmail.com
-            const emailSent = await dispatchOrderEmail(newOrder);
-
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalBtnHtml;
-            document.getElementById('checkout-customer-form').reset();
-
-            toggleCart(false);
-            updateCartUI();
-            renderStorefront();
-            renderAdminDashboard();
-
-            openOrderConfirmationModal(newOrder, emailSent);
-        }
-
-        async function dispatchOrderEmail(order) {
-            const itemizedLines = order.items
-                .map(i => `- ${i.title} (x${i.qty}) = ${(i.price * i.qty).toLocaleString()} EGP`)
-                .join('\n');
-
-            const emailPayload = {
-                _subject: `New ROVEX Order ${order.id} — ${order.total.toLocaleString()} EGP`,
-                _template: 'table',
-                _captcha: 'false',
-                Order_ID: order.id,
-                Order_Date: order.timestamp,
-                Customer_Name: order.customer.name,
-                Customer_Phone: order.customer.phone,
-                Delivery_Address: order.customer.address,
-                Order_Notes: order.customer.notes,
-                Ordered_Items: itemizedLines,
-                Total_Amount: `${order.total.toLocaleString()} EGP`
-            };
-
-            try {
-                const response = await fetch(`https://formsubmit.co/ajax/${OWNER_EMAIL}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify(emailPayload)
-                });
-                return response.ok;
-            } catch (err) {
-                console.warn('FormSubmit AJAX dispatch fallback:', err);
-                return false;
-            }
-        }
-
-        function openOrderConfirmationModal(order, emailSent) {
-            const modal = document.getElementById('order-confirm-modal');
-            document.getElementById('modal-order-id').textContent = `ORDER #${order.id}`;
-
-            const statusEl = document.getElementById('modal-email-status');
-            statusEl.innerHTML = `
-                Thank you, <strong>${order.customer.name}</strong>! Your order has been recorded and dispatched to <span class="text-rovex-cyan font-bold">${OWNER_EMAIL}</span>.
-            `;
-
-            const summaryEl = document.getElementById('modal-order-summary');
-            summaryEl.innerHTML = `
-                <div class="flex justify-between"><span class="text-gray-400">Customer:</span><span class="font-bold text-white">${order.customer.name}</span></div>
-                <div class="flex justify-between"><span class="text-gray-400">Phone:</span><span class="font-bold text-white">${order.customer.phone}</span></div>
-                <div class="flex justify-between"><span class="text-gray-400">Address:</span><span class="font-bold text-white text-right max-w-[60%]">${order.customer.address}</span></div>
-                <div class="border-t border-rovex-border pt-2 mt-2">
-                    <span class="text-gray-400 block mb-1">Items:</span>
-                    ${order.items.map(i => `<div class="flex justify-between text-white"><span>${i.title} ×${i.qty}</span><span>${(i.price * i.qty).toLocaleString()} EGP</span></div>`).join('')}
+      grid.innerHTML = filtered.map(p => {
+        const outOfStock = p.stock <= 0;
+        const imgUrl = p.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
+        return `
+          <div class="group rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/50 overflow-hidden flex flex-col transition">
+            <div class="relative h-60 bg-slate-950 overflow-hidden">
+              <img src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ${outOfStock ? 'opacity-40 grayscale' : ''}" />
+              ${p.offer ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-cyan-500 text-black text-xs font-bold">OFFER</span>` : ''}
+              ${outOfStock ? `<span class="absolute inset-0 flex items-center justify-center bg-black/50 text-rose-400 font-bold tracking-wider uppercase text-sm">Sold Out</span>` : ''}
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <span class="text-xs text-cyan-400 font-medium">${p.category}</span>
+                <h3 class="text-lg font-bold text-white mt-1">${p.name}</h3>
+              </div>
+              <div class="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                <div>
+                  <span class="text-xl font-bold text-white">${p.price} <small class="text-xs text-slate-400">EGP</small></span>
+                  <p class="text-xs text-slate-500">${p.stock} left</p>
                 </div>
-                <div class="border-t border-rovex-border pt-2 mt-2 flex justify-between text-sm font-extrabold text-rovex-cyan">
-                    <span>Total Paid on Delivery:</span>
-                    <span>${order.total.toLocaleString()} EGP</span>
-                </div>
-            `;
+                <button onclick="addToCart(${p.id})" ${outOfStock ? 'disabled' : ''} class="px-4 py-2 rounded-xl ${outOfStock ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-cyan-500 hover:bg-cyan-400 text-black font-bold'} text-xs transition">
+                  ${outOfStock ? 'Unavailable' : '+ Add'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
+    function filterCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.textContent.trim() === cat) {
+          btn.className = 'cat-btn active px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-bold text-sm transition';
+        } else {
+          btn.className = 'cat-btn px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 text-slate-300 font-medium text-sm transition';
         }
+      });
+      renderProducts();
+    }
 
-        function closeOrderModal() {
-            const modal = document.getElementById('order-confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+    // Admin Functions (Connected to Supabase)
+    function renderAdmin() {
+      const tbody = document.getElementById('adminTableBody');
+      document.getElementById('statTotalProducts').textContent = products.length;
+      document.getElementById('statTotalStock').textContent = products.reduce((sum, p) => sum + Number(p.stock), 0);
+      document.getElementById('statOutOfStock').textContent = products.filter(p => p.stock <= 0).length;
+
+      tbody.innerHTML = products.map(p => `
+        <tr class="hover:bg-slate-800/30">
+          <td class="p-4 font-medium text-white flex items-center gap-3">
+            <img src="${p.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100'}" class="w-10 h-10 rounded-lg object-cover bg-slate-950" />
+            <span>${p.name}</span>
+          </td>
+          <td class="p-4 text-slate-300">${p.category}</td>
+          <td class="p-4">
+            <input type="number" value="${p.price}" onchange="updateProduct(${p.id}, 'price', this.value)" class="w-24 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" />
+          </td>
+          <td class="p-4">
+            <input type="number" value="${p.stock}" onchange="updateProduct(${p.id}, 'stock', this.value)" class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-cyan-400 font-bold text-sm" />
+          </td>
+          <td class="p-4 text-right">
+            <button onclick="deleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function addProduct(e) {
+      e.preventDefault();
+      const btn = document.getElementById('addBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const newProd = {
+        name: document.getElementById('pName').value.trim(),
+        category: document.getElementById('pCategory').value,
+        price: Number(document.getElementById('pPrice').value),
+        stock: Number(document.getElementById('pStock').value),
+        image: document.getElementById('pImage').value.trim() || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80',
+        offer: document.getElementById('pOffer').checked
+      };
+
+      const { error } = await db.from('products').insert([newProd]);
+      btn.disabled = false;
+      btn.textContent = '+ Add Product';
+
+      if (error) {
+        alert('Error adding product: ' + error.message);
+        return;
+      }
+
+      e.target.reset();
+      await loadProducts();
+    }
+
+    async function updateProduct(id, field, value) {
+      const { error } = await db
+        .from('products')
+        .update({ [field]: Number(value) })
+        .eq('id', id);
+
+      if (error) {
+        alert('Update failed: ' + error.message);
+        return;
+      }
+      await loadProducts();
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Delete this product permanently?')) return;
+      const { error } = await db.from('products').delete().eq('id', id);
+      if (error) {
+        alert('Delete failed: ' + error.message);
+        return;
+      }
+      await loadProducts();
+    }
+
+    // Cart & Checkout
+    function addToCart(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod || prod.stock <= 0) return;
+
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        if (existing.qty < prod.stock) existing.qty++;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      }
+      saveCart();
+      toggleCart(true);
+    }
+
+    function updateCartQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      const prod = products.find(p => p.id === id);
+      if (!item) return;
+
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== id);
+      } else if (prod && item.qty > prod.stock) {
+        item.qty = prod.stock;
+      }
+      saveCart();
+    }
+
+    function saveCart() {
+      localStorage.setItem('rovex_cart', JSON.stringify(cart));
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItems');
+      const countEl = document.getElementById('cartCount');
+      const totalEl = document.getElementById('cartTotal');
+
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+      countEl.textContent = totalQty;
+      totalEl.textContent = `${totalPrice} EGP`;
+
+      if (cart.length === 0) {
+        container.innerHTML = `<p class="text-center text-slate-500 py-10">Your cart is empty.</p>`;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
+          <div>
+            <h4 class="font-bold text-white text-sm">${item.name}</h4>
+            <p class="text-cyan-400 text-xs font-semibold">${item.price} EGP</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="updateCartQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold">-</button>
+            <span class="text-sm font-bold w-5 text-center">${item.qty}</span>
+            <button onclick="updateCartQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCart(forceOpen = null) {
+      const drawer = document.getElementById('cartDrawer');
+      if (forceOpen === true) drawer.classList.remove('hidden');
+      else drawer.classList.toggle('hidden');
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      if (cart.length === 0) return alert('Your cart is empty!');
+
+      const btn = document.getElementById('orderBtn');
+      btn.disabled = true;
+      btn.textContent = 'Placing Order...';
+
+      const name = document.getElementById('custName').value;
+      const phone = document.getElementById('custPhone').value;
+      const address = document.getElementById('custAddress').value;
+      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const summary = cart.map(i => `${i.name} (x${i.qty}) - ${i.price * i.qty} EGP`).join('\n');
+
+      // Deduct stock in Supabase
+      for (const item of cart) {
+        const prod = products.find(p => p.id === item.id);
+        if (prod) {
+          const newStock = Math.max(0, prod.stock - item.qty);
+          await db.from('products').update({ stock: newStock }).eq('id', item.id);
         }
-        ];
+      }
 
-        // App State
-        let products = [];
-        let orders = [];
-        let cart = [];
-        let activeCategory = 'All';
-        let isAdminMode = false;
-
-        // Initialize on load
-        document.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            renderStorefront();
-            renderAdminDashboard();
-            updateCartUI();
-            lucide.createIcons();
+      // Send email via FormSubmit
+      try {
+        await fetch('https://formsubmit.co/ajax/ahmedhesham80363@gmail.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            _subject: `New ROVEX Order - ${name} (${total} EGP)`,
+            Customer_Name: name,
+            Phone: phone,
+            Address: address,
+            Order_Details: summary,
+            Total_Amount: `${total} EGP`
+          })
         });
-
-        function loadState() {
-            try {
-                const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
-                const savedOrders = localStorage.getItem(STORAGE_KEYS.ORDERS);
-                const savedCart = localStorage.getItem(STORAGE_KEYS.CART);
-
-                products = savedProducts ? JSON.parse(savedProducts) : JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
-                orders = savedOrders ? JSON.parse(savedOrders) : [];
-                // Start with 1 signature item in cart if brand new session so user sees the live badge immediately
-                cart = savedCart ? JSON.parse(savedCart) : [{ productId: 'rvx-01', qty: 1 }];
-
-                if (!savedProducts) saveProducts();
-                if (!savedCart) saveCart();
-            } catch (err) {
-                console.error('Failed to load state:', err);
-                products = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
-                cart = [];
-            }
-        }
-
-        function saveProducts() {
-            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
-        }
-
-        function saveOrders() {
-            localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
-        }
-
-        function saveCart() {
-            localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
-        }
-
-        // Toggle between Storefront and Admin Inventory View
-        function toggleViewMode() {
-            isAdminMode = !isAdminMode;
-            const storeView = document.getElementById('view-store');
-            const adminView = document.getElementById('view-admin');
-            const btnLabel = document.getElementById('admin-btn-label');
-
-            if (isAdminMode) {
-                storeView.classList.add('hidden');
-                adminView.classList.remove('hidden');
-                btnLabel.textContent = 'Back to Storefront';
-                renderAdminDashboard();
-            } else {
-                adminView.classList.add('hidden');
-                storeView.classList.remove('hidden');
-                btnLabel.textContent = 'Admin & Inventory';
-                renderStorefront();
-            }
-            lucide.createIcons();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function scrollToProducts() {
-            const el = document.getElementById('products-section');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function navigateToCategory(cat) {
-            if (isAdminMode) {
-                toggleViewMode();
-            }
-            filterCategory(cat);
-            if (cat !== 'All') {
-                scrollToProducts();
-            } else {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-
-        function syncMobileSearch(val) {
-            document.getElementById('store-search').value = val;
-            renderStorefront();
-        }
-
-        function handleSearchInput() {
-            if (isAdminMode) {
-                toggleViewMode();
-            }
-            const val = document.getElementById('store-search').value;
-            const mob = document.getElementById('mobile-store-search');
-            if (mob) mob.value = val;
-            renderStorefront();
-        }
-
-        // ==========================================
-        // STOREFRONT RENDERING & FILTERING
-        // ==========================================
-
-        function filterCategory(category) {
-            activeCategory = category;
-
-            // Update Top Nav active state
-            document.querySelectorAll('.nav-link').forEach(link => {
-                const isMatch = link.dataset.nav === category;
-                const existingIndicator = link.querySelector('.nav-indicator');
-                if (existingIndicator) existingIndicator.remove();
-
-                if (isMatch) {
-                    link.classList.remove('text-gray-300');
-                    link.classList.add('text-rovex-cyan', 'font-bold');
-                    link.insertAdjacentHTML('beforeend', `<span class="nav-indicator absolute bottom-0 left-0 right-0 h-0.5 bg-rovex-cyan shadow-[0_0_8px_#00B4FF] rounded-full"></span>`);
-                } else {
-                    link.classList.remove('text-rovex-cyan', 'font-bold');
-                    link.classList.add('text-gray-300');
-                }
-            });
-
-            // Update Filter Pills active state
-            document.querySelectorAll('.cat-pill').forEach(pill => {
-                if (pill.dataset.cat === category) {
-                    pill.className = 'cat-pill px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-rovex-cyan text-slate-950 shadow-[0_0_15px_rgba(0,180,255,0.5)]';
-                } else {
-                    pill.className = 'cat-pill px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-rovex-card text-gray-300 border border-rovex-border hover:border-rovex-cyan hover:text-white';
-                }
-            });
-
-            // Update section heading
-            const heading = document.getElementById('section-heading');
-            if (category === 'All') heading.textContent = 'Best Selling Products';
-            else if (category === 'Offers') heading.textContent = 'Exclusive ROVEX Offers';
-            else heading.textContent = `ROVEX ${category}`;
-
-            renderStorefront();
-        }
-
-        function renderStorefront() {
-            const grid = document.getElementById('products-grid');
-            const query = (document.getElementById('store-search').value || '').trim().toLowerCase();
-
-            const filtered = products.filter(p => {
-                const matchesCat =
-                    activeCategory === 'All' ||
-                    (activeCategory === 'Offers' ? p.offer : p.category === activeCategory);
-                const matchesQuery =
-                    p.title.toLowerCase().includes(query) ||
-                    p.category.toLowerCase().includes(query);
-                return matchesCat && matchesQuery;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full py-16 text-center bg-rovex-card rounded-2xl border border-rovex-border">
-                        <i data-lucide="search-x" class="w-12 h-12 text-rovex-cyan mx-auto mb-3 opacity-70"></i>
-                        <h3 class="text-lg font-bold text-white">No matching ROVEX items found</h3>
-                        <p class="text-gray-400 text-sm mt-1">Try selecting another category or clearing your search term.</p>
-                    </div>
-                `;
-                lucide.createIcons();
-                return;
-            }
-
-            grid.innerHTML = filtered.map(product => {
-                const isOutOfStock = product.stock <= 0;
-
-                // Real-time stock badge matching mockup aesthetics
-                let stockHtml = '';
-                if (isOutOfStock) {
-                    stockHtml = `
-                        <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-red-400">
-                            <span>Out of Stock</span>
-                            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
-                        </div>
-                    `;
-                } else if (product.stock <= 4) {
-                    stockHtml = `
-                        <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-amber-400">
-                            <span>Only ${product.stock} left!</span>
-                            <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
-                        </div>
-                    `;
-                } else if (product.stock <= 8) {
-                    stockHtml = `
-                        <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-rose-400">
-                            <span>Stock: ${product.stock} left</span>
-                            <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
-                        </div>
-                    `;
-                } else {
-                    stockHtml = `
-                        <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-400">
-                            <span>In Stock</span>
-                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                        </div>
-                    `;
-                }
-
-                return `
-                    <div class="bg-rovex-card rounded-2xl neon-border-card overflow-hidden flex flex-col justify-between p-4 group">
-                        <div>
-                            <!-- Product Image Box -->
-                            <div class="relative aspect-square rounded-xl overflow-hidden bg-[#070B14] border border-rovex-border/60 mb-4">
-                                <img src="${product.image}" alt="${product.title}"
-                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${isOutOfStock ? 'grayscale opacity-45' : ''}"
-                                     onerror="this.src='https://placehold.co/600x600/0B111E/00B4FF?text=ROVEX'">
-                                ${product.offer ? `<span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-rovex-blue/90 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-neon">HOT DEAL</span>` : ''}
-                                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-blue-200 text-[10px] font-bold border border-rovex-border">
-                                    ${product.category}
-                                </span>
-                            </div>
-
-                            <!-- Product Info Centered -->
-                            <div class="text-center space-y-1.5">
-                                <h3 class="font-bold text-sm sm:text-base text-white group-hover:text-rovex-cyan transition-colors line-clamp-1">
-                                    ${product.title}
-                                </h3>
-
-                                <!-- 5 Gold Stars -->
-                                <div class="flex items-center justify-center gap-0.5 text-amber-400">
-                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i>
-                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i>
-                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i>
-                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i>
-                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i>
-                                </div>
-
-                                <!-- Price in EGP -->
-                                <div class="text-lg font-extrabold text-rovex-cyan pt-0.5">
-                                    ${product.price.toLocaleString()} EGP
-                                </div>
-
-                                <!-- Stock Status -->
-                                <div class="pb-2">
-                                    ${stockHtml}
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Full-Width Add to Cart Button -->
-                        <button onclick="addToCart('${product.id}')"
-                                ${isOutOfStock ? 'disabled' : ''}
-                                class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all
-                                ${isOutOfStock
-                                    ? 'bg-rovex-surface text-gray-600 border border-rovex-border cursor-not-allowed'
-                                    : 'bg-rovex-surface hover:bg-rovex-blue text-white border border-rovex-cyan/50 hover:border-rovex-cyan hover:shadow-neon active:scale-95'}">
-                            <span>${isOutOfStock ? 'Sold Out' : 'Add to Cart'}</span>
-                            <i data-lucide="shopping-cart" class="w-4 h-4 text-rovex-cyan group-hover:text-white"></i>
-                        </button>
-                    </div>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        // ==========================================
-        // SHOPPING CART & CHECKOUT LOGIC
-        // ==========================================
-
-        function toggleCart(open) {
-            const overlay = document.getElementById('cart-overlay');
-            const drawer = document.getElementById('cart-drawer');
-            if (open) {
-                overlay.classList.remove('hidden');
-                setTimeout(() => drawer.classList.remove('translate-x-full'), 10);
-                updateCartUI();
-            } else {
-                drawer.classList.add('translate-x-full');
-                setTimeout(() => overlay.classList.add('hidden'), 300);
-            }
-        }
-
-        function addToCart(productId) {
-            const product = products.find(p => p.id === productId);
-            if (!product || product.stock <= 0) return;
-
-            const existing = cart.find(item => item.productId === productId);
-            if (existing) {
-                if (existing.qty >= product.stock) {
-                    showToast(`Only ${product.stock} units available in stock!`, 'warning');
-                    return;
-                }
-                existing.qty += 1;
-            } else {
-                cart.push({ productId, qty: 1 });
-            }
-
-            saveCart();
-            updateCartUI();
-            showToast(`Added "${product.title}" to cart`, 'success');
-        }
-
-        function updateCartQty(productId, delta) {
-            const idx = cart.findIndex(item => item.productId === productId);
-            if (idx === -1) return;
-
-            const product = products.find(p => p.id === productId);
-            if (!product) {
-                cart.splice(idx, 1);
-                saveCart();
-                updateCartUI();
-                return;
-            }
-
-            const nextQty = cart[idx].qty + delta;
-            if (nextQty <= 0) {
-                cart.splice(idx, 1);
-            } else if (nextQty > product.stock) {
-                showToast(`Maximum available stock is ${product.stock}`, 'warning');
-                return;
-            } else {
-                cart[idx].qty = nextQty;
-            }
-
-            saveCart();
-            updateCartUI();
-        }
-
-        function updateCartUI() {
-            // Sync cart with available stock
-            cart = cart.filter(item => {
-                const p = products.find(prod => prod.id === item.productId);
-                if (!p || p.stock <= 0) return false;
-                if (item.qty > p.stock) item.qty = p.stock;
-                return true;
-            });
-            saveCart();
-
-            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-            document.getElementById('cart-badge').textContent = totalQty;
-
-            const container = document.getElementById('cart-items-container');
-            const footer = document.getElementById('cart-footer');
-            const totalEl = document.getElementById('cart-total-price');
-
-            if (cart.length === 0) {
-                container.innerHTML = `
-                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
-                        <div class="w-16 h-16 rounded-2xl bg-rovex-surface border border-rovex-border flex items-center justify-center text-rovex-cyan mb-4">
-                            <i data-lucide="shopping-bag" class="w-8 h-8"></i>
-                        </div>
-                        <h4 class="text-white font-bold text-lg">Your cart is empty</h4>
-                        <p class="text-gray-400 text-xs mt-1 max-w-xs">Explore ROVEX luxury bags, wallets, caps, and accessories to add items.</p>
-                    </div>
-                `;
-                footer.classList.add('hidden');
-                lucide.createIcons();
-                return;
-            }
-
-            footer.classList.remove('hidden');
-            let subtotal = 0;
-
-            container.innerHTML = cart.map(item => {
-                const product = products.find(p => p.id === item.productId);
-                const lineTotal = product.price * item.qty;
-                subtotal += lineTotal;
-
-                return `
-                    <div class="flex items-center gap-3.5 bg-rovex-surface p-3.5 rounded-2xl border border-rovex-border">
-                        <img src="${product.image}" alt="${product.title}" class="w-16 h-16 rounded-xl object-cover bg-rovex-bg border border-rovex-border" onerror="this.src='https://placehold.co/150x150/0B111E/00B4FF?text=ROVEX'">
-                        <div class="flex-1 min-w-0">
-                            <h4 class="text-sm font-bold text-white truncate">${product.title}</h4>
-                            <span class="text-xs text-rovex-cyan font-extrabold">${product.price.toLocaleString()} EGP</span>
-                            <div class="flex items-center gap-2 mt-2">
-                                <button onclick="updateCartQty('${product.id}', -1)" class="w-7 h-7 rounded-lg bg-rovex-card hover:bg-rovex-blue text-white flex items-center justify-center font-bold transition-colors">-</button>
-                                <span class="text-xs font-extrabold w-6 text-center">${item.qty}</span>
-                                <button onclick="updateCartQty('${product.id}', 1)" class="w-7 h-7 rounded-lg bg-rovex-card hover:bg-rovex-blue text-white flex items-center justify-center font-bold transition-colors">+</button>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-sm font-extrabold text-white block">${lineTotal.toLocaleString()} EGP</span>
-                            <button onclick="updateCartQty('${product.id}', -${item.qty})" class="text-xs text-red-400 hover:text-red-300 mt-2 inline-flex items-center gap-1" title="Remove Item">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            totalEl.textContent = `${subtotal.toLocaleString()} EGP`;
-            lucide.createIcons();
-        }
-
-        function processCheckout() {
-            if (cart.length === 0) return;
-
-            for (const item of cart) {
-                const product = products.find(p => p.id === item.productId);
-                if (!product || product.stock < item.qty) {
-                    showToast(`Insufficient stock for "${product ? product.title : 'item'}".`, 'error');
-                    updateCartUI();
-                    return;
-                }
-            }
-
-            let orderRevenue = 0;
-            const orderSummary = [];
-
-            cart.forEach(item => {
-                const product = products.find(p => p.id === item.productId);
-                product.stock -= item.qty;
-                orderRevenue += product.price * item.qty;
-                orderSummary.push({
-                    title: product.title,
-                    qty: item.qty,
-                    price: product.price
-                });
-            });
-
-            const newOrder = {
-                id: 'RVX-' + Math.floor(100000 + Math.random() * 900000),
-                timestamp: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
-                items: orderSummary,
-                total: orderRevenue
-            };
-
-            orders.unshift(newOrder);
-            cart = [];
-
-            saveProducts();
-            saveOrders();
-            saveCart();
-
-            toggleCart(false);
-            updateCartUI();
-            renderStorefront();
-            renderAdminDashboard();
-
-            showToast(`Order ${newOrder.id} confirmed! Live inventory updated.`, 'success');
-        }
-
-        // ==========================================
-        // ADMIN & INVENTORY MANAGEMENT LOGIC
-        // ==========================================
-
-        function renderAdminDashboard() {
-            const totalProducts = products.length;
-            const totalUnits = products.reduce((sum, p) => sum + p.stock, 0);
-            const lowStockAlerts = products.filter(p => p.stock > 0 && p.stock < 5).length;
-            const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
-
-            document.getElementById('kpi-total-products').textContent = totalProducts;
-            document.getElementById('kpi-total-stock').textContent = totalUnits;
-            document.getElementById('kpi-low-stock').textContent = lowStockAlerts;
-            document.getElementById('kpi-total-revenue').textContent = `${totalRevenue.toLocaleString()} EGP`;
-
-            const query = (document.getElementById('admin-search').value || '').trim().toLowerCase();
-            const tbody = document.getElementById('admin-inventory-body');
-
-            const filtered = products.filter(p =>
-                p.title.toLowerCase().includes(query) ||
-                p.category.toLowerCase().includes(query)
-            );
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="py-10 text-center text-gray-400">No inventory items match your filter.</td>
-                    </tr>
-                `;
-            } else {
-                tbody.innerHTML = filtered.map(product => {
-                    let statusBadge = '';
-                    if (product.stock === 0) {
-                        statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-red-500/15 text-red-400 border border-red-500/30">Out of Stock</span>`;
-                    } else if (product.stock < 5) {
-                        statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">Low Stock (${product.stock})</span>`;
-                    } else {
-                        statusBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">In Stock</span>`;
-                    }
-
-                    return `
-                        <tr class="hover:bg-rovex-surface/60 transition-colors">
-                            <td class="py-4 px-6">
-                                <div class="flex items-center gap-3">
-                                    <img src="${product.image}" alt="${product.title}" class="w-11 h-11 rounded-xl object-cover bg-rovex-bg border border-rovex-border" onerror="this.src='https://placehold.co/100x100/0B111E/00B4FF?text=R'">
-                                    <span class="font-bold text-white">${product.title}</span>
-                                </div>
-                            </td>
-                            <td class="py-4 px-4">
-                                <span class="px-2.5 py-1 rounded-lg bg-rovex-surface border border-rovex-border text-xs font-semibold text-blue-200">${product.category}</span>
-                            </td>
-                            <td class="py-4 px-4">
-                                <div class="flex items-center gap-1.5">
-                                    <input type="number" min="1" value="${product.price}"
-                                           onchange="updateProductPrice('${product.id}', this.value)"
-                                           class="w-24 bg-rovex-surface border border-rovex-border focus:border-rovex-cyan rounded-lg px-2.5 py-1.5 text-sm font-bold text-white outline-none">
-                                    <span class="text-xs text-gray-400 font-semibold">EGP</span>
-                                </div>
-                            </td>
-                            <td class="py-4 px-4">
-                                <div class="flex items-center justify-center gap-1.5">
-                                    <button onclick="adjustStock('${product.id}', -1)"
-                                            ${product.stock === 0 ? 'disabled' : ''}
-                                            class="w-8 h-8 rounded-lg bg-rovex-surface hover:bg-red-500/20 hover:text-red-400 border border-rovex-border text-white font-extrabold flex items-center justify-center transition-colors disabled:opacity-30">
-                                        -1
-                                    </button>
-                                    <input type="number" min="0" value="${product.stock}"
-                                           onchange="setExactStock('${product.id}', this.value)"
-                                           class="w-14 text-center bg-rovex-surface border border-rovex-border focus:border-rovex-cyan rounded-lg py-1 text-sm font-extrabold text-white outline-none">
-                                    <button onclick="adjustStock('${product.id}', 1)"
-                                            class="w-8 h-8 rounded-lg bg-rovex-surface hover:bg-rovex-blue/25 hover:text-rovex-cyan border border-rovex-border text-white font-extrabold flex items-center justify-center transition-colors">
-                                        +1
-                                    </button>
-                                </div>
-                            </td>
-                            <td class="py-4 px-4">${statusBadge}</td>
-                            <td class="py-4 px-6 text-right">
-                                <button onclick="deleteProduct('${product.id}')" class="p-2 rounded-xl bg-rovex-surface hover:bg-red-500/20 text-gray-400 hover:text-red-400 border border-rovex-border transition-colors" title="Delete Product">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-            // Render completed orders log with full customer details
-            const ordersContainer = document.getElementById('admin-orders-list');
-            if (orders.length === 0) {
-                ordersContainer.innerHTML = `<p class="text-gray-500 text-sm py-3 text-center">No completed orders yet. Orders placed by customers will appear here and email ${OWNER_EMAIL}.</p>`;
-            } else {
-                ordersContainer.innerHTML = orders.map(order => `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-rovex-surface border border-rovex-border">
-                        <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-extrabold text-rovex-cyan text-sm">${order.id}</span>
-                                <span class="text-xs text-gray-500">• ${order.timestamp}</span>
-                                <span class="text-[10px] px-2 py-0.5 rounded bg-rovex-blue/20 text-rovex-cyan border border-rovex-cyan/30 font-bold">Sent to ${OWNER_EMAIL}</span>
-                            </div>
-                            ${order.customer ? `
-                                <p class="text-xs text-white font-semibold">
-                                    ${order.customer.name} • <span class="text-rovex-cyan">${order.customer.phone}</span> • <span class="text-gray-400">${order.customer.address}</span>
-                                </p>
-                            ` : ''}
-                            <p class="text-xs text-gray-300">
-                                ${order.items.map(i => `${i.title} (×${i.qty})`).join(', ')}
-                            </p>
-                        </div>
-                        <div class="shrink-0">
-                            <span class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 font-extrabold text-sm border border-emerald-500/30">
-                                + ${order.total.toLocaleString()} EGP
-                            </span>
-                        </div>
-                    </div>
-                `).join('');
-            }
-
-            lucide.createIcons();
-        }
-
-        function adjustStock(productId, delta) {
-            const product = products.find(p => p.id === productId);
-            if (!product) return;
-
-            product.stock = Math.max(0, product.stock + delta);
-            saveProducts();
-            renderAdminDashboard();
-            updateCartUI();
-        }
-
-        function setExactStock(productId, val) {
-            const parsed = parseInt(val, 10);
-            if (isNaN(parsed) || parsed < 0) {
-                showToast('Please enter a valid stock quantity (0 or higher)', 'error');
-                renderAdminDashboard();
-                return;
-            }
-            const product = products.find(p => p.id === productId);
-            if (product) {
-                product.stock = parsed;
-                saveProducts();
-                renderAdminDashboard();
-                updateCartUI();
-                showToast(`Updated "${product.title}" stock to ${parsed} units`, 'success');
-            }
-        }
-
-        function updateProductPrice(productId, val) {
-            const price = parseFloat(val);
-            if (isNaN(price) || price <= 0) {
-                showToast('Price must be greater than 0 EGP', 'error');
-                renderAdminDashboard();
-                return;
-            }
-            const product = products.find(p => p.id === productId);
-            if (product) {
-                product.price = price;
-                saveProducts();
-                showToast(`Updated "${product.title}" price to ${price} EGP`, 'success');
-            }
-        }
-
-        function deleteProduct(productId) {
-            const product = products.find(p => p.id === productId);
-            if (!product) return;
-
-            products = products.filter(p => p.id !== productId);
-            saveProducts();
-            renderAdminDashboard();
-            updateCartUI();
-            showToast(`Removed "${product.title}" from catalog`, 'info');
-        }
-
-        function handleAddProduct(e) {
-            e.preventDefault();
-            const title = document.getElementById('new-title').value.trim();
-            const category = document.getElementById('new-category').value;
-            const price = parseFloat(document.getElementById('new-price').value);
-            const stock = parseInt(document.getElementById('new-stock').value, 10);
-            let image = document.getElementById('new-image').value.trim();
-
-            if (!image) {
-                const presets = {
-                    'Bags': 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80',
-                    'Wallets': 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80',
-                    'Caps': 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80',
-                    'Accessories': 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=800&q=80'
-                };
-                image = presets[category] || presets['Accessories'];
-            }
-
-            const newItem = {
-                id: 'rvx-' + Date.now(),
-                title,
-                category,
-                price,
-                stock: isNaN(stock) ? 0 : stock,
-                offer: false,
-                image
-            };
-
-            products.unshift(newItem);
-            saveProducts();
-            document.getElementById('add-product-form').reset();
-            document.getElementById('new-stock').value = 10;
-            renderAdminDashboard();
-            showToast(`Added "${title}" to ROVEX inventory!`, 'success');
-        }
-
-        function resetDemoData() {
-            products = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
-            orders = [];
-            cart = [{ productId: 'rvx-01', qty: 1 }];
-            saveProducts();
-            saveOrders();
-            saveCart();
-            renderAdminDashboard();
-            renderStorefront();
-            updateCartUI();
-            showToast('Demo inventory and sales data reset successfully', 'info');
-        }
-
-        // Toast Notification System
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-
-            const styles = {
-                success: 'border-rovex-cyan text-white',
-                warning: 'border-amber-400 text-amber-200',
-                error: 'border-red-500 text-red-200',
-                info: 'border-rovex-blue text-blue-100'
-            };
-
-            const icons = {
-                success: 'check-circle-2',
-                warning: 'alert-triangle',
-                error: 'x-circle',
-                info: 'sparkles'
-            };
-
-            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-xl bg-rovex-card/95 backdrop-blur-md border-l-4 shadow-2xl text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type]}`;
-            toast.innerHTML = `
-                <i data-lucide="${icons[type]}" class="w-5 h-5 shrink-0 text-rovex-cyan"></i>
-                <span>${message}</span>
-            `;
-
-            container.appendChild(toast);
-            lucide.createIcons();
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3400);
-        }
-    </script>
+      } catch (err) {
+        console.error('Email error:', err);
+      }
+
+      cart = [];
+      saveCart();
+      toggleCart();
+      e.target.reset();
+      btn.disabled = false;
+      btn.textContent = 'Confirm Order (Cash on Delivery)';
+
+      document.getElementById('successModal').classList.remove('hidden');
+      document.getElementById('successModal').classList.add('flex');
+      await loadProducts();
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('successModal').classList.add('hidden');
+      document.getElementById('successModal').classList.remove('flex');
+    }
+
+    // Routing (#admin)
+    function checkRoute() {
+      const isAdmin = window.location.hash === '#admin';
+      document.getElementById('storeView').classList.toggle('hidden', isAdmin);
+      document.getElementById('adminView').classList.toggle('hidden', !isAdmin);
+      document.getElementById('exitAdminBtn').classList.toggle('hidden', !isAdmin);
+    }
+
+    function exitAdmin() {
+      history.pushState('', document.title, window.location.pathname + window.location.search);
+      checkRoute();
+    }
+
+    window.addEventListener('hashchange', checkRoute);
+
+    // Init
+    checkRoute();
+    renderCart();
+    loadProducts();
+  </script>
 </body>
 </html>
