@@ -5,13 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ROVEX | Modern Men's Accessories</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Space Grotesk', sans-serif; background-color: #07090e; color: #f8fafc; }
     .neon-glow { box-shadow: 0 0 20px rgba(0, 210, 255, 0.35); }
     .neon-text { text-shadow: 0 0 12px rgba(0, 210, 255, 0.6); }
-    .neon-border { border-color: #00d2ff; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
@@ -19,7 +17,7 @@
   <!-- Header -->
   <header class="sticky top-0 z-40 bg-[#07090e]/90 backdrop-blur-md border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      <a href="#" onclick="switchView('store')" class="flex items-center gap-2">
+      <a href="#" onclick="exitAdmin()" class="flex items-center gap-2">
         <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center font-bold text-black text-xl neon-glow">R</div>
         <span class="text-2xl font-bold tracking-wider text-white">ROVEX</span>
       </a>
@@ -48,7 +46,6 @@
 
   <!-- STOREFRONT VIEW -->
   <main id="storeView" class="flex-1">
-    <!-- Hero -->
     <section class="relative overflow-hidden py-16 sm:py-24 border-b border-slate-800/60">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(0,210,255,0.12),transparent_50%)]"></div>
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
@@ -71,9 +68,8 @@
       </div>
     </section>
 
-    <!-- Catalog Grid -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div id="loadingIndicator" class="text-center py-12 text-cyan-400 font-medium">Loading live inventory...</div>
+      <div id="loadingIndicator" class="text-center py-12 text-cyan-400 font-medium">Loading live inventory from Google Sheets...</div>
       <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
     </section>
   </main>
@@ -82,11 +78,11 @@
   <section id="adminView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
       <div>
-        <h2 class="text-3xl font-bold text-white">ROVEX Cloud Inventory</h2>
-        <p class="text-slate-400 text-sm mt-1">Changes sync live to all customers via Supabase.</p>
+        <h2 class="text-3xl font-bold text-white">ROVEX Inventory Manager</h2>
+        <p class="text-slate-400 text-sm mt-1">Synced directly with your Google Sheet.</p>
       </div>
       <button onclick="loadProducts()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 text-sm font-medium border border-slate-700">
-        ↻ Refresh Sync
+        ↻ Refresh Sheet
       </button>
     </div>
 
@@ -187,39 +183,42 @@
   </footer>
 
   <script>
-    // Supabase Configuration
-    const SUPABASE_URL = 'https://vvvaarjwsarytktjqthd.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_VEgH06tM5xUV3A8k7gvO2A_CBq44L6S';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxiFIbl7zD2zs4lBl8rGcGJzSuMqxfLh5qn6gYXIsZWDGamAgTfwPz2MuWLQblASJXa5w/exec';
 
     let products = [];
     let cart = JSON.parse(localStorage.getItem('rovex_cart') || '[]');
     let currentCategory = 'All';
 
-    // Load Products from Supabase
+    // Load Products from Google Sheet
     async function loadProducts() {
       const loader = document.getElementById('loadingIndicator');
       if (loader) loader.classList.remove('hidden');
 
-      const { data, error } = await db
-        .from('products')
-        .select('*')
-        .order('id', { ascending: false });
-
-      if (loader) loader.classList.add('hidden');
-
-      if (error) {
-        console.error('Supabase fetch error:', error);
-        document.getElementById('productGrid').innerHTML = `<p class="col-span-full text-center text-rose-400">Error loading products: ${error.message}</p>`;
-        return;
+      try {
+        const res = await fetch(SHEET_API_URL);
+        const data = await res.json();
+        products = Array.isArray(data) ? data.reverse() : [];
+        if (loader) loader.classList.add('hidden');
+        renderProducts();
+        renderAdmin();
+      } catch (error) {
+        console.error('Sheet fetch error:', error);
+        if (loader) loader.classList.add('hidden');
+        document.getElementById('productGrid').innerHTML = `<p class="col-span-full text-center text-rose-400">Error loading inventory. Make sure your Google Apps Script is deployed as "Anyone".</p>`;
       }
-
-      products = data || [];
-      renderProducts();
-      renderAdmin();
     }
 
-    // Render Storefront Grid
+    // Helper for POST requests to Google Apps Script (avoids CORS preflight)
+    async function postToSheet(payload) {
+      await fetch(SHEET_API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      await new Promise(r => setTimeout(r, 1200));
+    }
+
     function renderProducts() {
       const grid = document.getElementById('productGrid');
       const filtered = currentCategory === 'All'
@@ -232,13 +231,15 @@
       }
 
       grid.innerHTML = filtered.map(p => {
-        const outOfStock = p.stock <= 0;
+        const stock = Number(p.stock) || 0;
+        const outOfStock = stock <= 0;
+        const isOffer = p.offer === true || String(p.offer).toUpperCase() === 'TRUE';
         const imgUrl = p.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
         return `
           <div class="group rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/50 overflow-hidden flex flex-col transition">
             <div class="relative h-60 bg-slate-950 overflow-hidden">
               <img src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ${outOfStock ? 'opacity-40 grayscale' : ''}" />
-              ${p.offer ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-cyan-500 text-black text-xs font-bold">OFFER</span>` : ''}
+              ${isOffer ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-cyan-500 text-black text-xs font-bold">OFFER</span>` : ''}
               ${outOfStock ? `<span class="absolute inset-0 flex items-center justify-center bg-black/50 text-rose-400 font-bold tracking-wider uppercase text-sm">Sold Out</span>` : ''}
             </div>
             <div class="p-5 flex-1 flex flex-col justify-between">
@@ -249,9 +250,9 @@
               <div class="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between">
                 <div>
                   <span class="text-xl font-bold text-white">${p.price} <small class="text-xs text-slate-400">EGP</small></span>
-                  <p class="text-xs text-slate-500">${p.stock} left</p>
+                  <p class="text-xs text-slate-500">${stock} left</p>
                 </div>
-                <button onclick="addToCart(${p.id})" ${outOfStock ? 'disabled' : ''} class="px-4 py-2 rounded-xl ${outOfStock ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-cyan-500 hover:bg-cyan-400 text-black font-bold'} text-xs transition">
+                <button onclick="addToCart('${p.id}')" ${outOfStock ? 'disabled' : ''} class="px-4 py-2 rounded-xl ${outOfStock ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-cyan-500 hover:bg-cyan-400 text-black font-bold'} text-xs transition">
                   ${outOfStock ? 'Unavailable' : '+ Add'}
                 </button>
               </div>
@@ -273,12 +274,12 @@
       renderProducts();
     }
 
-    // Admin Functions (Connected to Supabase)
+    // Admin Functions
     function renderAdmin() {
       const tbody = document.getElementById('adminTableBody');
       document.getElementById('statTotalProducts').textContent = products.length;
-      document.getElementById('statTotalStock').textContent = products.reduce((sum, p) => sum + Number(p.stock), 0);
-      document.getElementById('statOutOfStock').textContent = products.filter(p => p.stock <= 0).length;
+      document.getElementById('statTotalStock').textContent = products.reduce((sum, p) => sum + (Number(p.stock) || 0), 0);
+      document.getElementById('statOutOfStock').textContent = products.filter(p => (Number(p.stock) || 0) <= 0).length;
 
       tbody.innerHTML = products.map(p => `
         <tr class="hover:bg-slate-800/30">
@@ -288,13 +289,13 @@
           </td>
           <td class="p-4 text-slate-300">${p.category}</td>
           <td class="p-4">
-            <input type="number" value="${p.price}" onchange="updateProduct(${p.id}, 'price', this.value)" class="w-24 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" />
+            <input type="number" value="${p.price}" onchange="updateProduct('${p.id}', 'price', this.value)" class="w-24 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" />
           </td>
           <td class="p-4">
-            <input type="number" value="${p.stock}" onchange="updateProduct(${p.id}, 'stock', this.value)" class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-cyan-400 font-bold text-sm" />
+            <input type="number" value="${p.stock}" onchange="updateProduct('${p.id}', 'stock', this.value)" class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-cyan-400 font-bold text-sm" />
           </td>
           <td class="p-4 text-right">
-            <button onclick="deleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold">Delete</button>
+            <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold">Delete</button>
           </td>
         </tr>
       `).join('');
@@ -306,76 +307,65 @@
       btn.disabled = true;
       btn.textContent = 'Saving...';
 
-      const newProd = {
+      await postToSheet({
+        action: 'add',
         name: document.getElementById('pName').value.trim(),
         category: document.getElementById('pCategory').value,
         price: Number(document.getElementById('pPrice').value),
         stock: Number(document.getElementById('pStock').value),
         image: document.getElementById('pImage').value.trim() || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80',
         offer: document.getElementById('pOffer').checked
-      };
+      });
 
-      const { error } = await db.from('products').insert([newProd]);
       btn.disabled = false;
       btn.textContent = '+ Add Product';
-
-      if (error) {
-        alert('Error adding product: ' + error.message);
-        return;
-      }
-
       e.target.reset();
       await loadProducts();
     }
 
     async function updateProduct(id, field, value) {
-      const { error } = await db
-        .from('products')
-        .update({ [field]: Number(value) })
-        .eq('id', id);
-
-      if (error) {
-        alert('Update failed: ' + error.message);
-        return;
-      }
+      await postToSheet({
+        action: 'update',
+        id: id,
+        [field]: Number(value)
+      });
       await loadProducts();
     }
 
     async function deleteProduct(id) {
-      if (!confirm('Delete this product permanently?')) return;
-      const { error } = await db.from('products').delete().eq('id', id);
-      if (error) {
-        alert('Delete failed: ' + error.message);
-        return;
-      }
+      if (!confirm('Delete this product from Google Sheet?')) return;
+      await postToSheet({
+        action: 'delete',
+        id: id
+      });
       await loadProducts();
     }
 
     // Cart & Checkout
     function addToCart(id) {
-      const prod = products.find(p => p.id === id);
-      if (!prod || prod.stock <= 0) return;
+      const prod = products.find(p => String(p.id) === String(id));
+      if (!prod || Number(prod.stock) <= 0) return;
 
-      const existing = cart.find(item => item.id === id);
+      const existing = cart.find(item => String(item.id) === String(id));
       if (existing) {
-        if (existing.qty < prod.stock) existing.qty++;
+        if (existing.qty < Number(prod.stock)) existing.qty++;
       } else {
-        cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+        cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), qty: 1 });
       }
       saveCart();
       toggleCart(true);
     }
 
     function updateCartQty(id, delta) {
-      const item = cart.find(i => i.id === id);
-      const prod = products.find(p => p.id === id);
+      const item = cart.find(i => String(i.id) === String(id));
+      const prod = products.find(p => String(p.id) === String(id));
       if (!item) return;
 
       item.qty += delta;
       if (item.qty <= 0) {
-        cart = cart.filter(i => i.id !== id);
-      } else if (prod && item.qty > prod.stock) {
-        item.qty = prod.stock;
+        cart = cart.filter(i => String(i.id) !== String(id));
+      } else if (prod && item.qty > Number(prod.stock)) {
+        item.qty = Number(prod.stock);
       }
       saveCart();
     }
@@ -408,9 +398,9 @@
             <p class="text-cyan-400 text-xs font-semibold">${item.price} EGP</p>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="updateCartQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold">-</button>
+            <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold">-</button>
             <span class="text-sm font-bold w-5 text-center">${item.qty}</span>
-            <button onclick="updateCartQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold">+</button>
+            <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold">+</button>
           </div>
         </div>
       `).join('');
@@ -436,14 +426,11 @@
       const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
       const summary = cart.map(i => `${i.name} (x${i.qty}) - ${i.price * i.qty} EGP`).join('\n');
 
-      // Deduct stock in Supabase
-      for (const item of cart) {
-        const prod = products.find(p => p.id === item.id);
-        if (prod) {
-          const newStock = Math.max(0, prod.stock - item.qty);
-          await db.from('products').update({ stock: newStock }).eq('id', item.id);
-        }
-      }
+      // Deduct stock in Google Sheet
+      await postToSheet({
+        action: 'deduct_cart',
+        items: cart.map(i => ({ id: i.id, qty: i.qty }))
+      });
 
       // Send email via FormSubmit
       try {
