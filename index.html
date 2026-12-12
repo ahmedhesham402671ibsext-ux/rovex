@@ -10,6 +10,12 @@
     body { font-family: 'Space Grotesk', sans-serif; background-color: #07090e; color: #f8fafc; }
     .neon-glow { box-shadow: 0 0 20px rgba(0, 210, 255, 0.35); }
     .neon-text { text-shadow: 0 0 12px rgba(0, 210, 255, 0.6); }
+    @media print {
+      body * { visibility: hidden; }
+      #receiptBox, #receiptBox * { visibility: visible; }
+      #receiptBox { position: fixed; left: 0; top: 0; width: 100%; background: #0f172a !important; color: #fff !important; }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
@@ -145,36 +151,141 @@
   <!-- CART DRAWER -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
     <div onclick="toggleCart()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
-    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#0b0f19] border-l border-slate-800 flex flex-col p-6">
-      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#0b0f19] border-l border-slate-800 flex flex-col p-5 overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <h3 class="text-xl font-bold text-white">Your Cart</h3>
         <button onclick="toggleCart()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
       </div>
 
-      <div id="cartItems" class="flex-1 overflow-y-auto py-4 space-y-4"></div>
+      <div id="cartItems" class="flex-1 overflow-y-auto py-3 space-y-3 min-h-[120px]"></div>
 
-      <form id="checkoutForm" onsubmit="submitOrder(event)" class="pt-4 border-t border-slate-800 space-y-3">
-        <div class="flex justify-between text-lg font-bold text-white mb-2">
-          <span>Total:</span>
-          <span id="cartTotal" class="text-cyan-400">0 EGP</span>
+      <form id="checkoutForm" onsubmit="submitOrder(event)" class="pt-3 border-t border-slate-800 space-y-2.5">
+        <!-- Price Summary with 80 EGP Shipping -->
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5 text-sm">
+          <div class="flex justify-between text-slate-400">
+            <span>Subtotal:</span>
+            <span id="cartSubtotal">0 EGP</span>
+          </div>
+          <div class="flex justify-between text-slate-400">
+            <span>Delivery Fee:</span>
+            <span id="cartShipping" class="text-cyan-400 font-medium">80 EGP</span>
+          </div>
+          <div class="flex justify-between text-base font-bold text-white pt-1.5 border-t border-slate-800">
+            <span>Total Amount:</span>
+            <span id="cartTotal" class="text-cyan-400">0 EGP</span>
+          </div>
         </div>
-        <input id="custName" type="text" required placeholder="Full Name" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
-        <input id="custPhone" type="tel" required placeholder="Phone Number (01xxxxxxxxx)" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
-        <input id="custAddress" type="text" required placeholder="City & Delivery Address" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
-        <button type="submit" id="orderBtn" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm neon-glow transition">
+
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider pt-1">Delivery Details</p>
+        <input id="custName" type="text" required placeholder="الاسم بالكامل (Full Name)" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        <input id="custPhone" type="tel" required placeholder="رقم الموبايل (01xxxxxxxxx)" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        
+        <div class="grid grid-cols-2 gap-2">
+          <select id="custGov" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none">
+            <option value="" disabled selected>المحافظة</option>
+            <option value="القاهرة">القاهرة</option>
+            <option value="الجيزة">الجيزة</option>
+            <option value="الإسكندرية">الإسكندرية</option>
+            <option value="القليوبية">القليوبية</option>
+            <option value="الدقهلية">الدقهلية</option>
+            <option value="الشرقية">الشرقية</option>
+            <option value="الغربية">الغربية</option>
+            <option value="المنوفية">المنوفية</option>
+            <option value="البحيرة">البحيرة</option>
+            <option value="كفر الشيخ">كفر الشيخ</option>
+            <option value="دمياط">دمياط</option>
+            <option value="بورسعيد">بورسعيد</option>
+            <option value="الإسماعيلية">الإسماعيلية</option>
+            <option value="السويس">السويس</option>
+            <option value="الفيوم">الفيوم</option>
+            <option value="بني سويف">بني سويف</option>
+            <option value="المنيا">المنيا</option>
+            <option value="أسيوط">أسيوط</option>
+            <option value="سوهاج">سوهاج</option>
+            <option value="قنا">قنا</option>
+            <option value="الأقصر">الأقصر</option>
+            <option value="أسوان">أسوان</option>
+            <option value="البحر الأحمر">البحر الأحمر</option>
+            <option value="مطروح">مطروح</option>
+            <option value="شمال سيناء">شمال سيناء</option>
+            <option value="جنوب سيناء">جنوب سيناء</option>
+            <option value="الوادي الجديد">الوادي الجديد</option>
+          </select>
+          <input id="custArea" type="text" required placeholder="المنطقة / الحي" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        </div>
+
+        <input id="custStreet" type="text" required placeholder="اسم الشارع ورقم العقار / علامة مميزة" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+
+        <button type="submit" id="orderBtn" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm neon-glow transition mt-2">
           Confirm Order (Cash on Delivery)
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Order Success Modal -->
-  <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
-    <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-sm w-full p-6 text-center">
-      <div class="w-14 h-14 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center mx-auto mb-4 text-2xl">✓</div>
-      <h3 class="text-xl font-bold text-white mb-2">Order Confirmed!</h3>
-      <p class="text-slate-400 text-sm mb-6">Thank you for shopping with ROVEX. We will contact you shortly to confirm delivery.</p>
-      <button onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-cyan-500 text-black font-bold text-sm">Done</button>
+  <!-- ORDER RECEIPT MODAL -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+    <div id="receiptBox" class="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-md w-full p-6 text-slate-200 shadow-2xl">
+      <!-- Receipt Header -->
+      <div class="text-center pb-4 border-b border-dashed border-slate-700">
+        <div class="w-12 h-12 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center mx-auto mb-2 text-xl font-bold">✓</div>
+        <h3 class="text-xl font-bold text-white tracking-wide">ROVEX ORDER RECEIPT</h3>
+        <p class="text-xs text-cyan-400 font-semibold mt-1" id="recOrderId">Order #000000</p>
+        <p class="text-[11px] text-slate-400 mt-0.5" id="recDate"></p>
+      </div>
+
+      <!-- Customer Info -->
+      <div class="py-3 border-b border-dashed border-slate-700 text-xs space-y-1.5" dir="rtl">
+        <div class="flex justify-between">
+          <span class="text-slate-400">العميل:</span>
+          <span class="font-bold text-white" id="recName"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">الموبايل:</span>
+          <span class="font-bold text-white" id="recPhone" dir="ltr"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">المحافظة / المنطقة:</span>
+          <span class="font-bold text-white" id="recGovArea"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">الشارع:</span>
+          <span class="font-bold text-white text-left max-w-[65%]" id="recStreet"></span>
+        </div>
+      </div>
+
+      <!-- Ordered Items -->
+      <div class="py-3 border-b border-dashed border-slate-700">
+        <p class="text-xs uppercase text-slate-400 font-semibold mb-2">Order Items</p>
+        <div id="recItemsList" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Totals -->
+      <div class="py-3 space-y-1.5 text-sm">
+        <div class="flex justify-between text-slate-400">
+          <span>Subtotal</span>
+          <span id="recSubtotal">0 EGP</span>
+        </div>
+        <div class="flex justify-between text-slate-400">
+          <span>Delivery Fee</span>
+          <span>80 EGP</span>
+        </div>
+        <div class="flex justify-between text-lg font-bold text-white pt-2 border-t border-slate-800">
+          <span>Total (COD)</span>
+          <span class="text-cyan-400" id="recTotal">0 EGP</span>
+        </div>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-400 mt-2 mb-4">شكراً لطلبك من ROVEX! سيتم التواصل معك قريباً لتأكيد التوصيل.</p>
+
+      <div class="flex gap-2 no-print">
+        <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 font-semibold text-xs border border-slate-700 transition">
+          🖨️ Print / Save PDF
+        </button>
+        <button onclick="closeReceiptModal()" class="flex-1 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs transition">
+          Done
+        </button>
+      </div>
     </div>
   </div>
 
@@ -184,6 +295,7 @@
 
   <script>
     const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxiFIbl7zD2zs4lBl8rGcGJzSuMqxfLh5qn6gYXIsZWDGamAgTfwPz2MuWLQblASJXa5w/exec';
+    const SHIPPING_FEE = 80;
 
     let products = [];
     let cart = JSON.parse(localStorage.getItem('rovex_cart') || '[]');
@@ -378,16 +490,22 @@
     function renderCart() {
       const container = document.getElementById('cartItems');
       const countEl = document.getElementById('cartCount');
+      const subtotalEl = document.getElementById('cartSubtotal');
+      const shippingEl = document.getElementById('cartShipping');
       const totalEl = document.getElementById('cartTotal');
 
       const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-      const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const shipping = cart.length > 0 ? SHIPPING_FEE : 0;
+      const grandTotal = subtotal + shipping;
 
       countEl.textContent = totalQty;
-      totalEl.textContent = `${totalPrice} EGP`;
+      subtotalEl.textContent = `${subtotal} EGP`;
+      shippingEl.textContent = `${shipping} EGP`;
+      totalEl.textContent = `${grandTotal} EGP`;
 
       if (cart.length === 0) {
-        container.innerHTML = `<p class="text-center text-slate-500 py-10">Your cart is empty.</p>`;
+        container.innerHTML = `<p class="text-center text-slate-500 py-8 text-sm">Your cart is empty.</p>`;
         return;
       }
 
@@ -420,21 +538,50 @@
       btn.disabled = true;
       btn.textContent = 'Placing Order...';
 
-      const name = document.getElementById('custName').value;
-      const phone = document.getElementById('custPhone').value;
-      const address = document.getElementById('custAddress').value;
-      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const orderId = 'RVX-' + Math.floor(100000 + Math.random() * 900000);
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const gov = document.getElementById('custGov').value;
+      const area = document.getElementById('custArea').value.trim();
+      const street = document.getElementById('custStreet').value.trim();
 
-      // Deduct stock, save order in Google Sheet, and send email notification
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const grandTotal = subtotal + SHIPPING_FEE;
+      const orderedItems = [...cart];
+
+      // Send order details to Google Sheet & Email
       await postToSheet({
         action: 'deduct_cart',
+        orderId: orderId,
         customerName: name,
         phone: phone,
-        address: address,
-        total: total,
-        items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty }))
+        governorate: gov,
+        area: area,
+        street: street,
+        subtotal: subtotal,
+        shipping: SHIPPING_FEE,
+        total: grandTotal,
+        items: orderedItems.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price }))
       });
 
+      // Populate Receipt Modal
+      document.getElementById('recOrderId').textContent = `Order #${orderId}`;
+      document.getElementById('recDate').textContent = new Date().toLocaleString('en-GB');
+      document.getElementById('recName').textContent = name;
+      document.getElementById('recPhone').textContent = phone;
+      document.getElementById('recGovArea').textContent = `${gov} - ${area}`;
+      document.getElementById('recStreet').textContent = street;
+      document.getElementById('recSubtotal').textContent = `${subtotal} EGP`;
+      document.getElementById('recTotal').textContent = `${grandTotal} EGP`;
+
+      document.getElementById('recItemsList').innerHTML = orderedItems.map(i => `
+        <div class="flex justify-between text-slate-300">
+          <span>${i.name} <span class="text-cyan-400 font-bold">x${i.qty}</span></span>
+          <span class="font-semibold text-white">${i.price * i.qty} EGP</span>
+        </div>
+      `).join('');
+
+      // Reset Cart & Show Receipt
       cart = [];
       saveCart();
       toggleCart();
@@ -442,14 +589,14 @@
       btn.disabled = false;
       btn.textContent = 'Confirm Order (Cash on Delivery)';
 
-      document.getElementById('successModal').classList.remove('hidden');
-      document.getElementById('successModal').classList.add('flex');
+      document.getElementById('receiptModal').classList.remove('hidden');
+      document.getElementById('receiptModal').classList.add('flex');
       await loadProducts();
     }
 
-    function closeSuccessModal() {
-      document.getElementById('successModal').classList.add('hidden');
-      document.getElementById('successModal').classList.remove('flex');
+    function closeReceiptModal() {
+      document.getElementById('receiptModal').classList.add('hidden');
+      document.getElementById('receiptModal').classList.remove('flex');
     }
 
     // Routing (#admin)
