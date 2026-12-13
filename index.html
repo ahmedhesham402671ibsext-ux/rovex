@@ -124,13 +124,11 @@
       <button onclick="closeProductModal()" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/75 hover:bg-black text-white text-xl flex items-center justify-center border border-slate-700">&times;</button>
       
       <div class="grid grid-cols-1 md:grid-cols-2">
-        <!-- Gallery Section -->
         <div class="bg-slate-950 flex flex-col justify-between">
           <div class="relative h-72 sm:h-80 w-full overflow-hidden group">
             <img id="modalImg" src="" alt="" class="w-full h-full object-cover transition duration-300" />
             <span id="modalOfferBadge" class="hidden absolute top-3 left-3 px-3 py-1 rounded-lg bg-cyan-500 text-black text-xs font-bold shadow">OFFER 🔥</span>
             
-            <!-- Prev / Next Arrows -->
             <button id="prevImgBtn" onclick="changeModalImage(-1)" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/70 hover:bg-cyan-500 hover:text-black text-white flex items-center justify-center text-lg font-bold border border-slate-700 transition">
               ‹
             </button>
@@ -138,17 +136,14 @@
               ›
             </button>
 
-            <!-- Image Counter -->
             <span id="modalImgCounter" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-black/75 text-cyan-400 text-[11px] font-bold border border-slate-800">
               1 / 1
             </span>
           </div>
 
-          <!-- Thumbnails Row -->
           <div id="modalThumbnails" class="hidden flex gap-2 p-3 overflow-x-auto bg-[#06080c] border-t border-slate-800/80"></div>
         </div>
         
-        <!-- Details Section -->
         <div class="p-6 flex flex-col justify-between">
           <div>
             <span id="modalCategory" class="text-xs text-cyan-400 font-semibold uppercase tracking-wider"></span>
@@ -250,7 +245,7 @@
     </div>
   </section>
 
-  <!-- CART DRAWER -->
+  <!-- CART DRAWER WITH INSTAPAY PAYMENT -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
     <div onclick="toggleCart()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
     <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#0b0f19] border-l border-slate-800 flex flex-col p-5 overflow-y-auto">
@@ -259,7 +254,7 @@
         <button onclick="toggleCart()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
       </div>
 
-      <div id="cartItems" class="flex-1 overflow-y-auto py-3 space-y-3 min-h-[120px]"></div>
+      <div id="cartItems" class="flex-1 overflow-y-auto py-3 space-y-3 min-h-[100px]"></div>
 
       <form id="checkoutForm" onsubmit="submitOrder(event)" class="pt-3 border-t border-slate-800 space-y-2.5">
         <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5 text-sm">
@@ -317,8 +312,49 @@
 
         <input id="custStreet" type="text" required placeholder="اسم الشارع ورقم العقار / علامة مميزة" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
 
+        <!-- Payment Method Selection -->
+        <div class="pt-1">
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">طريقة الدفع (Payment Method)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="payMethod" value="Cash on Delivery" checked onchange="togglePaymentMethod()" class="peer hidden" />
+              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 peer-checked:border-cyan-400 peer-checked:bg-cyan-500/10 text-center transition">
+                <span class="text-xs font-bold text-white block">💵 عند الاستلام</span>
+                <span class="text-[10px] text-slate-400">Cash on Delivery</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="payMethod" value="InstaPay (01221340531)" onchange="togglePaymentMethod()" class="peer hidden" />
+              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 peer-checked:border-cyan-400 peer-checked:bg-cyan-500/10 text-center transition">
+                <span class="text-xs font-bold text-cyan-400 block">⚡ انستاباي</span>
+                <span class="text-[10px] text-slate-400">InstaPay</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- InstaPay Payment Box -->
+        <div id="onlinePaymentBox" class="hidden p-3.5 rounded-xl bg-slate-950 border border-cyan-500/40 space-y-2.5 text-xs" dir="rtl">
+          <p class="text-cyan-400 font-bold">حوّل الإجمالي (<span id="onlinePayAmount">0 EGP</span>) عبر InstaPay على الرقم التالي:</p>
+          
+          <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div>
+              <span class="text-slate-400 block text-[10px]">رقم InstaPay:</span>
+              <span class="font-bold text-white text-sm tracking-wider" dir="ltr">01221340531</span>
+            </div>
+            <button type="button" onclick="copyInstaPay()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs transition">
+              نسخ الرقم
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-300 font-semibold mb-1">إثبات التحويل (رقم العملية المرجعي أو رقم الموبايل المحوّل منه):</label>
+            <input id="paymentProofInput" type="text" placeholder="مثال: رقم العملية 458921 أو 012xxxxxxxx" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:border-cyan-500 outline-none" />
+          </div>
+        </div>
+
         <button type="submit" id="orderBtn" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm neon-glow transition mt-2">
-          Confirm Order (Cash on Delivery)
+          Confirm Order
         </button>
       </form>
     </div>
@@ -351,6 +387,14 @@
           <span class="text-slate-400">الشارع:</span>
           <span class="font-bold text-white text-left max-w-[65%]" id="recStreet"></span>
         </div>
+        <div class="flex justify-between pt-1 border-t border-slate-800/80">
+          <span class="text-slate-400">طريقة الدفع:</span>
+          <span class="font-bold text-cyan-400" id="recPayMethod" dir="ltr"></span>
+        </div>
+        <div id="recPayProofRow" class="hidden flex justify-between">
+          <span class="text-slate-400">إثبات التحويل:</span>
+          <span class="font-bold text-emerald-400" id="recPayProof" dir="ltr"></span>
+        </div>
       </div>
 
       <div class="py-3 border-b border-dashed border-slate-700">
@@ -368,7 +412,7 @@
           <span>80 EGP</span>
         </div>
         <div class="flex justify-between text-lg font-bold text-white pt-2 border-t border-slate-800">
-          <span>Total (COD)</span>
+          <span>Total Amount</span>
           <span class="text-cyan-400" id="recTotal">0 EGP</span>
         </div>
       </div>
@@ -393,6 +437,7 @@
   <script>
     const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxiFIbl7zD2zs4lBl8rGcGJzSuMqxfLh5qn6gYXIsZWDGamAgTfwPz2MuWLQblASJXa5w/exec';
     const ADMIN_PASSWORD = 'Aa12345678';
+    const INSTAPAY_NUMBER = '01221340531';
     const SHIPPING_FEE = 80;
     const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
 
@@ -400,11 +445,25 @@
     let cart = JSON.parse(localStorage.getItem('rovex_cart') || '[]');
     let currentCategory = 'All';
 
-    // Gallery state for Quick-View Modal
     let currentModalImages = [];
     let currentModalImgIdx = 0;
 
-    // Parse comma or newline separated image URLs into a clean array
+    function togglePaymentMethod() {
+      const selected = document.querySelector('input[name="payMethod"]:checked')?.value;
+      const box = document.getElementById('onlinePaymentBox');
+      const proofInput = document.getElementById('paymentProofInput');
+      const isInstaPay = selected && selected.includes('InstaPay');
+
+      box.classList.toggle('hidden', !isInstaPay);
+      proofInput.required = isInstaPay;
+      if (!isInstaPay) proofInput.value = '';
+    }
+
+    function copyInstaPay() {
+      navigator.clipboard.writeText(INSTAPAY_NUMBER);
+      showToast('تم نسخ رقم InstaPay ✓');
+    }
+
     function getProductImages(rawImg) {
       if (!rawImg) return [FALLBACK_IMG];
       const list = String(rawImg)
@@ -421,7 +480,6 @@
       setTimeout(() => toast.classList.add('hidden'), 2200);
     }
 
-    // Load Products
     async function loadProducts() {
       const loader = document.getElementById('loadingIndicator');
       if (loader) loader.classList.remove('hidden');
@@ -450,7 +508,6 @@
       await new Promise(r => setTimeout(r, 1200));
     }
 
-    // Render Storefront Cards
     function renderProducts() {
       const grid = document.getElementById('productGrid');
       const filtered = currentCategory === 'All'
@@ -509,7 +566,6 @@
       }).join('');
     }
 
-    // Product Quick-View Modal & Gallery Functions
     function openProductModal(id) {
       const p = products.find(item => String(item.id) === String(id));
       if (!p) return;
@@ -619,7 +675,6 @@
       renderProducts();
     }
 
-    // Admin Functions
     function renderAdmin() {
       const tbody = document.getElementById('adminTableBody');
       document.getElementById('statTotalProducts').textContent = products.length;
@@ -727,7 +782,6 @@
       await loadProducts();
     }
 
-    // Cart & Checkout
     function addToCart(id) {
       const prod = products.find(p => String(p.id) === String(id));
       if (!prod || Number(prod.stock) <= 0) return;
@@ -767,6 +821,7 @@
       const subtotalEl = document.getElementById('cartSubtotal');
       const shippingEl = document.getElementById('cartShipping');
       const totalEl = document.getElementById('cartTotal');
+      const onlinePayEl = document.getElementById('onlinePayAmount');
 
       const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
       const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
@@ -777,6 +832,7 @@
       subtotalEl.textContent = `${subtotal} EGP`;
       shippingEl.textContent = `${shipping} EGP`;
       totalEl.textContent = `${grandTotal} EGP`;
+      if (onlinePayEl) onlinePayEl.textContent = `${grandTotal} EGP`;
 
       if (cart.length === 0) {
         container.innerHTML = `<p class="text-center text-slate-500 py-8 text-sm">Your cart is empty.</p>`;
@@ -818,6 +874,8 @@
       const gov = document.getElementById('custGov').value;
       const area = document.getElementById('custArea').value.trim();
       const street = document.getElementById('custStreet').value.trim();
+      const payMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'Cash on Delivery';
+      const payProof = document.getElementById('paymentProofInput').value.trim();
 
       const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
       const grandTotal = subtotal + SHIPPING_FEE;
@@ -834,6 +892,8 @@
         subtotal: subtotal,
         shipping: SHIPPING_FEE,
         total: grandTotal,
+        paymentMethod: payMethod,
+        paymentProof: payProof || '-',
         items: orderedItems.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price }))
       });
 
@@ -843,6 +903,16 @@
       document.getElementById('recPhone').textContent = phone;
       document.getElementById('recGovArea').textContent = `${gov} - ${area}`;
       document.getElementById('recStreet').textContent = street;
+      document.getElementById('recPayMethod').textContent = payMethod;
+
+      const proofRow = document.getElementById('recPayProofRow');
+      if (payProof) {
+        document.getElementById('recPayProof').textContent = payProof;
+        proofRow.classList.remove('hidden');
+      } else {
+        proofRow.classList.add('hidden');
+      }
+
       document.getElementById('recSubtotal').textContent = `${subtotal} EGP`;
       document.getElementById('recTotal').textContent = `${grandTotal} EGP`;
 
@@ -857,8 +927,9 @@
       saveCart();
       toggleCart();
       e.target.reset();
+      togglePaymentMethod();
       btn.disabled = false;
-      btn.textContent = 'Confirm Order (Cash on Delivery)';
+      btn.textContent = 'Confirm Order';
 
       document.getElementById('receiptModal').classList.remove('hidden');
       document.getElementById('receiptModal').classList.add('flex');
@@ -870,7 +941,6 @@
       document.getElementById('receiptModal').classList.remove('flex');
     }
 
-    // Admin Security & Routing (#admin)
     function verifyAdminPassword(e) {
       e.preventDefault();
       const input = document.getElementById('adminPassInput').value;
