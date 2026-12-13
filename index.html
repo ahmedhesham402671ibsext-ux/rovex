@@ -245,7 +245,7 @@
     </div>
   </section>
 
-  <!-- CART DRAWER WITH INSTAPAY PAYMENT -->
+  <!-- CART DRAWER WITH INSTAPAY & SCREENSHOT UPLOAD -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
     <div onclick="toggleCart()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
     <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#0b0f19] border-l border-slate-800 flex flex-col p-5 overflow-y-auto">
@@ -254,7 +254,7 @@
         <button onclick="toggleCart()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
       </div>
 
-      <div id="cartItems" class="flex-1 overflow-y-auto py-3 space-y-3 min-h-[100px]"></div>
+      <div id="cartItems" class="flex-1 overflow-y-auto py-3 space-y-3 min-h-[90px]"></div>
 
       <form id="checkoutForm" onsubmit="submitOrder(event)" class="pt-3 border-t border-slate-800 space-y-2.5">
         <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5 text-sm">
@@ -333,8 +333,8 @@
           </div>
         </div>
 
-        <!-- InstaPay Payment Box -->
-        <div id="onlinePaymentBox" class="hidden p-3.5 rounded-xl bg-slate-950 border border-cyan-500/40 space-y-2.5 text-xs" dir="rtl">
+        <!-- InstaPay Payment Box + Screenshot Upload -->
+        <div id="onlinePaymentBox" class="hidden p-3.5 rounded-xl bg-slate-950 border border-cyan-500/40 space-y-3 text-xs" dir="rtl">
           <p class="text-cyan-400 font-bold">حوّل الإجمالي (<span id="onlinePayAmount">0 EGP</span>) عبر InstaPay على الرقم التالي:</p>
           
           <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
@@ -347,9 +347,27 @@
             </button>
           </div>
 
+          <!-- Screenshot Upload -->
           <div>
-            <label class="block text-[11px] text-slate-300 font-semibold mb-1">إثبات التحويل (رقم العملية المرجعي أو رقم الموبايل المحوّل منه):</label>
-            <input id="paymentProofInput" type="text" placeholder="مثال: رقم العملية 458921 أو 012xxxxxxxx" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:border-cyan-500 outline-none" />
+            <label class="block text-[11px] text-slate-300 font-semibold mb-1.5">ارفق صورة سكرين شوت التحويل (إجباري):</label>
+            <label class="flex flex-col items-center justify-center w-full p-3 rounded-xl border-2 border-dashed border-slate-700 hover:border-cyan-400 bg-slate-900/70 cursor-pointer transition">
+              <span id="uploadLabelText" class="text-cyan-400 font-bold text-xs">📸 اضغط هنا لاختيار صورة السكرين شوت</span>
+              <span class="text-[10px] text-slate-400 mt-0.5">JPG, PNG, WEBP</span>
+              <input id="screenshotFileInput" type="file" accept="image/*" onchange="handleScreenshotUpload(event)" class="hidden" />
+            </label>
+            <div id="screenshotPreviewBox" class="hidden mt-2 relative rounded-lg overflow-hidden border border-cyan-500/40 bg-slate-900 p-1.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <img id="screenshotPreviewImg" src="" class="w-12 h-12 rounded object-cover" />
+                <span class="text-emerald-400 font-bold text-[11px]">✓ تم إرفاق السكرين شوت</span>
+              </div>
+              <button type="button" onclick="clearScreenshot()" class="px-2 py-1 rounded bg-rose-500/20 text-rose-400 text-[11px] font-bold">حذف</button>
+            </div>
+          </div>
+
+          <!-- Optional Reference Number -->
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">رقم العملية المرجعي أو رقم الموبايل المحوّل منه (اختياري):</label>
+            <input id="paymentProofInput" type="text" placeholder="مثال: 458921 أو 012xxxxxxxx" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:border-cyan-500 outline-none" />
           </div>
         </div>
 
@@ -393,7 +411,7 @@
         </div>
         <div id="recPayProofRow" class="hidden flex justify-between">
           <span class="text-slate-400">إثبات التحويل:</span>
-          <span class="font-bold text-emerald-400" id="recPayProof" dir="ltr"></span>
+          <span class="font-bold text-emerald-400" id="recPayProof" dir="auto"></span>
         </div>
       </div>
 
@@ -444,6 +462,7 @@
     let products = [];
     let cart = JSON.parse(localStorage.getItem('rovex_cart') || '[]');
     let currentCategory = 'All';
+    let compressedScreenshotBase64 = '';
 
     let currentModalImages = [];
     let currentModalImgIdx = 0;
@@ -451,17 +470,65 @@
     function togglePaymentMethod() {
       const selected = document.querySelector('input[name="payMethod"]:checked')?.value;
       const box = document.getElementById('onlinePaymentBox');
-      const proofInput = document.getElementById('paymentProofInput');
       const isInstaPay = selected && selected.includes('InstaPay');
 
       box.classList.toggle('hidden', !isInstaPay);
-      proofInput.required = isInstaPay;
-      if (!isInstaPay) proofInput.value = '';
+      if (!isInstaPay) {
+        document.getElementById('paymentProofInput').value = '';
+        clearScreenshot();
+      }
     }
 
     function copyInstaPay() {
       navigator.clipboard.writeText(INSTAPAY_NUMBER);
       showToast('تم نسخ رقم InstaPay ✓');
+    }
+
+    // Compress & encode uploaded screenshot image to Base64 JPEG
+    function handleScreenshotUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 900;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          compressedScreenshotBase64 = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('screenshotPreviewImg').src = compressedScreenshotBase64;
+          document.getElementById('screenshotPreviewBox').classList.remove('hidden');
+          document.getElementById('uploadLabelText').textContent = '🔄 تغيير صورة السكرين شوت';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearScreenshot() {
+      compressedScreenshotBase64 = '';
+      const fileInput = document.getElementById('screenshotFileInput');
+      if (fileInput) fileInput.value = '';
+      document.getElementById('screenshotPreviewBox').classList.add('hidden');
+      document.getElementById('uploadLabelText').textContent = '📸 اضغط هنا لاختيار صورة السكرين شوت';
     }
 
     function getProductImages(rawImg) {
@@ -505,7 +572,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      await new Promise(r => setTimeout(r, 1200));
+      await new Promise(r => setTimeout(r, 1500));
     }
 
     function renderProducts() {
@@ -864,9 +931,17 @@
       e.preventDefault();
       if (cart.length === 0) return alert('Your cart is empty!');
 
+      const payMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'Cash on Delivery';
+      const isInstaPay = payMethod.includes('InstaPay');
+      const payProof = document.getElementById('paymentProofInput').value.trim();
+
+      if (isInstaPay && !compressedScreenshotBase64) {
+        return alert('من فضلك ارفع صورة سكرين شوت التحويل أولاً لتأكيد الطلب!');
+      }
+
       const btn = document.getElementById('orderBtn');
       btn.disabled = true;
-      btn.textContent = 'Placing Order...';
+      btn.textContent = isInstaPay ? 'Uploading Receipt & Placing Order...' : 'Placing Order...';
 
       const orderId = 'RVX-' + Math.floor(100000 + Math.random() * 900000);
       const name = document.getElementById('custName').value.trim();
@@ -874,8 +949,6 @@
       const gov = document.getElementById('custGov').value;
       const area = document.getElementById('custArea').value.trim();
       const street = document.getElementById('custStreet').value.trim();
-      const payMethod = document.querySelector('input[name="payMethod"]:checked')?.value || 'Cash on Delivery';
-      const payProof = document.getElementById('paymentProofInput').value.trim();
 
       const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
       const grandTotal = subtotal + SHIPPING_FEE;
@@ -894,6 +967,7 @@
         total: grandTotal,
         paymentMethod: payMethod,
         paymentProof: payProof || '-',
+        screenshotBase64: compressedScreenshotBase64 || '',
         items: orderedItems.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price }))
       });
 
@@ -906,8 +980,8 @@
       document.getElementById('recPayMethod').textContent = payMethod;
 
       const proofRow = document.getElementById('recPayProofRow');
-      if (payProof) {
-        document.getElementById('recPayProof').textContent = payProof;
+      if (isInstaPay) {
+        document.getElementById('recPayProof').textContent = payProof ? `تم إرفاق السكرين شوت (${payProof}) ✓` : 'تم إرفاق السكرين شوت ✓';
         proofRow.classList.remove('hidden');
       } else {
         proofRow.classList.add('hidden');
