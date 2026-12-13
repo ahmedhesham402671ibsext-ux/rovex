@@ -80,12 +80,12 @@
     </section>
 
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      <div id="loadingIndicator" class="text-center py-12 text-cyan-400 font-medium">Loading live inventory from Google Sheets...</div>
+      <div id="loadingIndicator" class="text-center py-12 text-cyan-400 font-medium tracking-wide">Loading ROVEX collection...</div>
       <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
     </section>
   </main>
 
-  <!-- PRODUCT DETAILS MODAL (لظهور الوصف الكامل للعميل عند الشراء) -->
+  <!-- PRODUCT DETAILS MODAL -->
   <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-cyan-500/30 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl relative">
       <button onclick="closeProductModal()" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-white text-xl flex items-center justify-center border border-slate-700">&times;</button>
@@ -113,7 +113,7 @@
           </div>
 
           <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
-            <span id="modalStock" class="text-xs font-medium text-slate-400"></span>
+            <span id="modalStock" class="text-xs font-semibold"></span>
             <button id="modalAddBtn" class="flex-1 py-3 px-5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm neon-glow transition">
               + أضف إلى السلة
             </button>
@@ -131,7 +131,7 @@
         <p class="text-slate-400 text-sm mt-1">Edit prices, offers, descriptions, or stock live — press Enter or click outside any box to save.</p>
       </div>
       <button onclick="loadProducts()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 text-sm font-medium border border-slate-700">
-        ↻ Refresh Sheet
+        ↻ Refresh Inventory
       </button>
     </div>
 
@@ -352,7 +352,7 @@
       setTimeout(() => toast.classList.add('hidden'), 2200);
     }
 
-    // Load Products from Google Sheet
+    // Load Products
     async function loadProducts() {
       const loader = document.getElementById('loadingIndicator');
       if (loader) loader.classList.remove('hidden');
@@ -365,9 +365,9 @@
         renderProducts();
         renderAdmin();
       } catch (error) {
-        console.error('Sheet fetch error:', error);
+        console.error('Load error:', error);
         if (loader) loader.classList.add('hidden');
-        document.getElementById('productGrid').innerHTML = `<p class="col-span-full text-center text-rose-400">Error loading inventory. Make sure your Google Apps Script is deployed as "Anyone".</p>`;
+        document.getElementById('productGrid').innerHTML = `<p class="col-span-full text-center text-rose-400">Unable to load products right now. Please refresh the page.</p>`;
       }
     }
 
@@ -381,7 +381,7 @@
       await new Promise(r => setTimeout(r, 1200));
     }
 
-    // Render Storefront Cards with Description + Quick View Button
+    // Render Storefront Cards (Without remaining stock count)
     function renderProducts() {
       const grid = document.getElementById('productGrid');
       const filtered = currentCategory === 'All'
@@ -408,7 +408,7 @@
               ${isOffer ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-cyan-500 text-black text-xs font-bold shadow">OFFER 🔥</span>` : ''}
               ${outOfStock ? `<span class="absolute inset-0 flex items-center justify-center bg-black/50 text-rose-400 font-bold tracking-wider uppercase text-sm">Sold Out</span>` : ''}
               <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/75 text-white text-[11px] font-medium backdrop-blur-sm opacity-90 group-hover:bg-cyan-500 group-hover:text-black transition">
-                التفاصيل ↗
+                التفاصيل 
               </span>
             </div>
             <div class="p-5 flex-1 flex flex-col justify-between">
@@ -427,10 +427,9 @@
                     <span class="text-xl font-bold text-white">${p.price} <small class="text-xs text-slate-400">EGP</small></span>
                     ${oldPrice > Number(p.price) ? `<span class="text-xs text-rose-400 line-through">${oldPrice} EGP</span>` : ''}
                   </div>
-                  <p class="text-xs text-slate-500">${stock} left</p>
                 </div>
                 <button onclick="addToCart('${p.id}')" ${outOfStock ? 'disabled' : ''} class="px-4 py-2 rounded-xl ${outOfStock ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-cyan-500 hover:bg-cyan-400 text-black font-bold'} text-xs transition">
-                  ${outOfStock ? 'Unavailable' : '+ Add'}
+                  ${outOfStock ? 'Sold Out' : '+ Add'}
                 </button>
               </div>
             </div>
@@ -469,7 +468,9 @@
         ? p.description
         : 'منتج أصلي عالي الجودة من ROVEX مصمم للاستخدام اليومي المتين.';
 
-      document.getElementById('modalStock').textContent = outOfStock ? 'نفذت الكمية (Sold Out)' : `متوفر في المخزون: ${stock} قطعة`;
+      const modalStockEl = document.getElementById('modalStock');
+      modalStockEl.textContent = outOfStock ? 'نفذت الكمية' : 'متوفر للطلب ✓';
+      modalStockEl.className = outOfStock ? 'text-xs font-semibold text-rose-400' : 'text-xs font-semibold text-emerald-400';
 
       const addBtn = document.getElementById('modalAddBtn');
       addBtn.disabled = outOfStock;
@@ -584,7 +585,7 @@
     }
 
     async function deleteProduct(id) {
-      if (!confirm('Delete this product from Google Sheet?')) return;
+      if (!confirm('Delete this product permanently?')) return;
       showToast('Deleting...');
       await postToSheet({
         action: 'delete',
