@@ -1,3 +1,16 @@
+تم إضافة شاشة حماية بكلمة السر (`Aa12345678`) للوحة التحكم (`#admin`) بحيث لا يمكن لأي شخص فتح صفحة الإدارة أو رؤية المنتجات وتعديلها إلا بعد إدخال كلمة السر الصحيحة.
+
+### مميزات الحماية المضافة:
+
+* **شاشة دخول مخصصة (Admin Lock Screen):** تظهر تلقائياً بمجرد فتح `[https://rovex-silk.vercel.app/#admin](https://rovex-silk.vercel.app/#admin)` وتحجب جدول المنتجات والإحصائيات تماماً حتى إدخال كلمة السر `Aa12345678`.
+* **حفظ الجلسة (Session Storage):** بمجرد تسجيل الدخول، تظل الجلسة مفتوحة طوال فترة تصفحك في نفس التبويب (حتى لو عملت Refresh)، وتُقفل تلقائياً بمجرد إغلاق المتصفح أو الضغط على زر **`🔒 Lock & Exit`** في أعلى لوحة التحكم.
+* **زر إظهار/إخفاء كلمة السر:** لتسهيل الكتابة من الموبايل أو الكمبيوتر.
+
+### كود `index.html` الكامل بعد إضافة حماية لوحة التحكم:
+
+افتح ملف **`index.html`** في مستودع `rovex` على GitHub (فرع `main`)، واضغط **Edit** واستبدل الكود بالكامل بهذا الكود واضغط **Commit changes**:
+
+```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -46,8 +59,8 @@
       </nav>
 
       <div class="flex items-center gap-4">
-        <button id="exitAdminBtn" onclick="exitAdmin()" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-400 border border-cyan-500/30">
-          ← Back to Store
+        <button id="exitAdminBtn" onclick="lockAndExitAdmin()" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-400 border border-cyan-500/30 transition">
+          🔒 Lock & Exit Store
         </button>
         <button onclick="toggleCart()" class="relative p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition">
           <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -92,6 +105,32 @@
     </section>
   </main>
 
+  <!-- ADMIN LOGIN SCREEN (#admin when locked) -->
+  <section id="adminLoginView" class="hidden flex-1 flex items-center justify-center px-4 py-16">
+    <div class="w-full max-w-md p-8 rounded-2xl bg-slate-900/95 border border-cyan-500/30 shadow-2xl text-center">
+      <img src="logo.jpg" alt="ROVEX Admin" class="w-20 h-20 rounded-full object-cover border-2 border-cyan-400 mx-auto mb-4 neon-glow" />
+      <h2 class="text-2xl font-bold text-white">ROVEX Admin Access</h2>
+      <p class="text-slate-400 text-xs mt-1 mb-6">أدخل كلمة السر للوصول إلى لوحة إدارة المخزون</p>
+      
+      <form onsubmit="verifyAdminPassword(event)" class="space-y-4 text-left">
+        <div class="relative">
+          <input id="adminPassInput" type="password" required placeholder="Enter Admin Password" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none pr-12" />
+          <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-400 text-xs font-semibold">
+            Show
+          </button>
+        </div>
+        <p id="adminPassError" class="hidden text-rose-400 text-xs font-semibold text-center">❌ كلمة السر غير صحيحة، حاول مرة أخرى.</p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm neon-glow transition">
+          Unlock Dashboard
+        </button>
+      </form>
+
+      <button onclick="exitAdmin()" class="mt-5 text-xs text-slate-400 hover:text-white transition">
+        ← العودة إلى المتجر
+      </button>
+    </div>
+  </section>
+
   <!-- PRODUCT DETAILS MODAL -->
   <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-cyan-500/30 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl relative">
@@ -130,7 +169,7 @@
     </div>
   </div>
 
-  <!-- ADMIN DASHBOARD VIEW (#admin) -->
+  <!-- ADMIN DASHBOARD VIEW (#admin when unlocked) -->
   <section id="adminView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
       <div>
@@ -346,6 +385,7 @@
 
   <script>
     const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxiFIbl7zD2zs4lBl8rGcGJzSuMqxfLh5qn6gYXIsZWDGamAgTfwPz2MuWLQblASJXa5w/exec';
+    const ADMIN_PASSWORD = 'Aa12345678';
     const SHIPPING_FEE = 80;
 
     let products = [];
@@ -513,7 +553,7 @@
       renderProducts();
     }
 
-    // Admin Functions (Shows remaining stock clearly)
+    // Admin Functions
     function renderAdmin() {
       const tbody = document.getElementById('adminTableBody');
       document.getElementById('statTotalProducts').textContent = products.length;
@@ -754,13 +794,47 @@
       document.getElementById('receiptModal').classList.remove('flex');
     }
 
-    // Routing (#admin)
+    // Admin Security & Routing (#admin)
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPassInput').value;
+      const errorEl = document.getElementById('adminPassError');
+      if (input === ADMIN_PASSWORD) {
+        sessionStorage.setItem('rovex_admin_auth', 'true');
+        errorEl.classList.add('hidden');
+        document.getElementById('adminPassInput').value = '';
+        checkRoute();
+        loadProducts();
+      } else {
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function togglePassVisibility() {
+      const inp = document.getElementById('adminPassInput');
+      const btn = inp.nextElementSibling;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
     function checkRoute() {
-      const isAdmin = window.location.hash === '#admin';
-      document.getElementById('storeView').classList.toggle('hidden', isAdmin);
-      document.getElementById('adminView').classList.toggle('hidden', !isAdmin);
-      document.getElementById('exitAdminBtn').classList.toggle('hidden', !isAdmin);
-      if (isAdmin) loadProducts();
+      const isAdminRoute = window.location.hash === '#admin';
+      const isAuthenticated = sessionStorage.getItem('rovex_admin_auth') === 'true';
+
+      document.getElementById('storeView').classList.toggle('hidden', isAdminRoute);
+      document.getElementById('adminLoginView').classList.toggle('hidden', !(isAdminRoute && !isAuthenticated));
+      document.getElementById('adminView').classList.toggle('hidden', !(isAdminRoute && isAuthenticated));
+      document.getElementById('exitAdminBtn').classList.toggle('hidden', !(isAdminRoute && isAuthenticated));
+    }
+
+    function lockAndExitAdmin() {
+      sessionStorage.removeItem('rovex_admin_auth');
+      exitAdmin();
     }
 
     function exitAdmin() {
@@ -777,3 +851,5 @@
   </script>
 </body>
 </html>
+
+```
