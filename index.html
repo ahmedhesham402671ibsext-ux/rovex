@@ -20,6 +20,11 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
 
+  <!-- Toast Notification -->
+  <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-cyan-500 text-black font-bold text-sm shadow-lg transition">
+    Saved ✓
+  </div>
+
   <!-- Header -->
   <header class="sticky top-0 z-40 bg-[#07090e]/90 backdrop-blur-md border-b border-slate-800/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
@@ -85,7 +90,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
       <div>
         <h2 class="text-3xl font-bold text-white">ROVEX Inventory Manager</h2>
-        <p class="text-slate-400 text-sm mt-1">Synced directly with your Google Sheet.</p>
+        <p class="text-slate-400 text-sm mt-1">Edit prices, offers, descriptions, or stock live — press Enter or click outside any box to save.</p>
       </div>
       <button onclick="loadProducts()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 text-sm font-medium border border-slate-700">
         ↻ Refresh Sheet
@@ -120,14 +125,18 @@
           <option value="Accessories">Accessories</option>
         </select>
         <input id="pPrice" type="number" placeholder="Price (EGP)" required min="1" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        <input id="pOldPrice" type="number" placeholder="Old Price (Optional)" min="1" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 text-sm focus:border-cyan-500 outline-none" />
         <input id="pStock" type="number" placeholder="Stock Qty" required min="0" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        
+        <textarea id="pDesc" rows="2" placeholder="وصف المنتج (المقاس، الخامة، المميزات...)" class="lg:col-span-6 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none"></textarea>
+
+        <input id="pImage" type="url" placeholder="Image URL (https://...)" class="lg:col-span-4 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
+        <label class="flex items-center justify-center gap-2 text-sm text-slate-300 cursor-pointer bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+          <input id="pOffer" type="checkbox" class="w-4 h-4 accent-cyan-500" /> Hot Offer 🔥
+        </label>
         <button type="submit" id="addBtn" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm transition">
           + Add Product
         </button>
-        <input id="pImage" type="url" placeholder="Image URL (https://...)" class="lg:col-span-5 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:border-cyan-500 outline-none" />
-        <label class="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
-          <input id="pOffer" type="checkbox" class="w-4 h-4 accent-cyan-500" /> Hot Offer
-        </label>
       </form>
     </div>
 
@@ -136,10 +145,12 @@
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="border-b border-slate-800 text-xs uppercase text-slate-400">
-            <th class="p-4">Product</th>
+            <th class="p-4">Product & Description</th>
             <th class="p-4">Category</th>
             <th class="p-4">Price (EGP)</th>
+            <th class="p-4">Old Price</th>
             <th class="p-4">Stock</th>
+            <th class="p-4 text-center">Offer</th>
             <th class="p-4 text-right">Actions</th>
           </tr>
         </thead>
@@ -160,7 +171,6 @@
       <div id="cartItems" class="flex-1 overflow-y-auto py-3 space-y-3 min-h-[120px]"></div>
 
       <form id="checkoutForm" onsubmit="submitOrder(event)" class="pt-3 border-t border-slate-800 space-y-2.5">
-        <!-- Price Summary with 80 EGP Shipping -->
         <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5 text-sm">
           <div class="flex justify-between text-slate-400">
             <span>Subtotal:</span>
@@ -226,7 +236,6 @@
   <!-- ORDER RECEIPT MODAL -->
   <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
     <div id="receiptBox" class="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-md w-full p-6 text-slate-200 shadow-2xl">
-      <!-- Receipt Header -->
       <div class="text-center pb-4 border-b border-dashed border-slate-700">
         <div class="w-12 h-12 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center mx-auto mb-2 text-xl font-bold">✓</div>
         <h3 class="text-xl font-bold text-white tracking-wide">ROVEX ORDER RECEIPT</h3>
@@ -234,7 +243,6 @@
         <p class="text-[11px] text-slate-400 mt-0.5" id="recDate"></p>
       </div>
 
-      <!-- Customer Info -->
       <div class="py-3 border-b border-dashed border-slate-700 text-xs space-y-1.5" dir="rtl">
         <div class="flex justify-between">
           <span class="text-slate-400">العميل:</span>
@@ -254,13 +262,11 @@
         </div>
       </div>
 
-      <!-- Ordered Items -->
       <div class="py-3 border-b border-dashed border-slate-700">
         <p class="text-xs uppercase text-slate-400 font-semibold mb-2">Order Items</p>
         <div id="recItemsList" class="space-y-2 text-xs"></div>
       </div>
 
-      <!-- Totals -->
       <div class="py-3 space-y-1.5 text-sm">
         <div class="flex justify-between text-slate-400">
           <span>Subtotal</span>
@@ -301,6 +307,13 @@
     let cart = JSON.parse(localStorage.getItem('rovex_cart') || '[]');
     let currentCategory = 'All';
 
+    function showToast(msg = 'Saved ✓') {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
     // Load Products from Google Sheet
     async function loadProducts() {
       const loader = document.getElementById('loadingIndicator');
@@ -320,7 +333,6 @@
       }
     }
 
-    // Helper for POST requests to Google Apps Script
     async function postToSheet(payload) {
       await fetch(SHEET_API_URL, {
         method: 'POST',
@@ -346,22 +358,29 @@
         const stock = Number(p.stock) || 0;
         const outOfStock = stock <= 0;
         const isOffer = p.offer === true || String(p.offer).toUpperCase() === 'TRUE';
+        const oldPrice = Number(p.old_price) || 0;
         const imgUrl = p.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
+        const desc = p.description || '';
+
         return `
           <div class="group rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/50 overflow-hidden flex flex-col transition">
             <div class="relative h-60 bg-slate-950 overflow-hidden">
               <img src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ${outOfStock ? 'opacity-40 grayscale' : ''}" />
-              ${isOffer ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-cyan-500 text-black text-xs font-bold">OFFER</span>` : ''}
+              ${isOffer ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-cyan-500 text-black text-xs font-bold shadow">OFFER 🔥</span>` : ''}
               ${outOfStock ? `<span class="absolute inset-0 flex items-center justify-center bg-black/50 text-rose-400 font-bold tracking-wider uppercase text-sm">Sold Out</span>` : ''}
             </div>
             <div class="p-5 flex-1 flex flex-col justify-between">
               <div>
                 <span class="text-xs text-cyan-400 font-medium">${p.category}</span>
                 <h3 class="text-lg font-bold text-white mt-1">${p.name}</h3>
+                ${desc ? `<p class="text-xs text-slate-400 mt-1.5 leading-relaxed line-clamp-3" dir="auto">${desc}</p>` : ''}
               </div>
               <div class="mt-4 pt-4 border-t border-slate-800/80 flex items-center justify-between">
                 <div>
-                  <span class="text-xl font-bold text-white">${p.price} <small class="text-xs text-slate-400">EGP</small></span>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-xl font-bold text-white">${p.price} <small class="text-xs text-slate-400">EGP</small></span>
+                    ${oldPrice > Number(p.price) ? `<span class="text-xs text-rose-400 line-through">${oldPrice} EGP</span>` : ''}
+                  </div>
                   <p class="text-xs text-slate-500">${stock} left</p>
                 </div>
                 <button onclick="addToCart('${p.id}')" ${outOfStock ? 'disabled' : ''} class="px-4 py-2 rounded-xl ${outOfStock ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-cyan-500 hover:bg-cyan-400 text-black font-bold'} text-xs transition">
@@ -393,24 +412,37 @@
       document.getElementById('statTotalStock').textContent = products.reduce((sum, p) => sum + (Number(p.stock) || 0), 0);
       document.getElementById('statOutOfStock').textContent = products.filter(p => (Number(p.stock) || 0) <= 0).length;
 
-      tbody.innerHTML = products.map(p => `
+      tbody.innerHTML = products.map(p => {
+        const isOffer = p.offer === true || String(p.offer).toUpperCase() === 'TRUE';
+        return `
         <tr class="hover:bg-slate-800/30">
-          <td class="p-4 font-medium text-white flex items-center gap-3">
-            <img src="${p.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100'}" class="w-10 h-10 rounded-lg object-cover bg-slate-950" />
-            <span>${p.name}</span>
+          <td class="p-4 font-medium text-white max-w-xs">
+            <div class="flex items-start gap-3">
+              <img src="${p.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100'}" class="w-11 h-11 rounded-lg object-cover bg-slate-950 shrink-0 mt-1" />
+              <div class="w-full">
+                <p class="font-bold text-white">${p.name}</p>
+                <input type="text" value="${(p.description || '').replace(/"/g, '&quot;')}" placeholder="أضف وصف المنتج..." onchange="updateProduct('${p.id}', 'description', this.value)" class="mt-1 w-full px-2 py-1 rounded bg-slate-950/80 border border-slate-800 text-xs text-slate-300 focus:border-cyan-500 outline-none" dir="auto" />
+              </div>
+            </div>
           </td>
           <td class="p-4 text-slate-300">${p.category}</td>
           <td class="p-4">
-            <input type="number" value="${p.price}" onchange="updateProduct('${p.id}', 'price', this.value)" class="w-24 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm" />
+            <input type="number" value="${p.price}" onchange="updateProduct('${p.id}', 'price', Number(this.value))" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-bold text-sm focus:border-cyan-500 outline-none" />
           </td>
           <td class="p-4">
-            <input type="number" value="${p.stock}" onchange="updateProduct('${p.id}', 'stock', this.value)" class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-cyan-400 font-bold text-sm" />
+            <input type="number" value="${p.old_price || ''}" placeholder="-" onchange="updateProduct('${p.id}', 'old_price', this.value ? Number(this.value) : '')" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 text-sm focus:border-cyan-500 outline-none" />
+          </td>
+          <td class="p-4">
+            <input type="number" value="${p.stock}" onchange="updateProduct('${p.id}', 'stock', Number(this.value))" class="w-20 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-400 font-bold text-sm focus:border-cyan-500 outline-none" />
+          </td>
+          <td class="p-4 text-center">
+            <input type="checkbox" ${isOffer ? 'checked' : ''} onchange="updateProduct('${p.id}', 'offer', this.checked)" class="w-5 h-5 accent-cyan-500 cursor-pointer" title="Toggle Offer" />
           </td>
           <td class="p-4 text-right">
             <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold">Delete</button>
           </td>
         </tr>
-      `).join('');
+      `}).join('');
     }
 
     async function addProduct(e) {
@@ -419,12 +451,16 @@
       btn.disabled = true;
       btn.textContent = 'Saving...';
 
+      const oldPriceVal = document.getElementById('pOldPrice').value;
+
       await postToSheet({
         action: 'add',
         name: document.getElementById('pName').value.trim(),
         category: document.getElementById('pCategory').value,
         price: Number(document.getElementById('pPrice').value),
+        old_price: oldPriceVal ? Number(oldPriceVal) : '',
         stock: Number(document.getElementById('pStock').value),
+        description: document.getElementById('pDesc').value.trim(),
         image: document.getElementById('pImage').value.trim() || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80',
         offer: document.getElementById('pOffer').checked
       });
@@ -432,24 +468,29 @@
       btn.disabled = false;
       btn.textContent = '+ Add Product';
       e.target.reset();
+      showToast('Product Added ✓');
       await loadProducts();
     }
 
     async function updateProduct(id, field, value) {
+      showToast('Saving change...');
       await postToSheet({
         action: 'update',
         id: id,
-        [field]: Number(value)
+        [field]: value
       });
+      showToast('Updated ✓');
       await loadProducts();
     }
 
     async function deleteProduct(id) {
       if (!confirm('Delete this product from Google Sheet?')) return;
+      showToast('Deleting...');
       await postToSheet({
         action: 'delete',
         id: id
       });
+      showToast('Deleted ✓');
       await loadProducts();
     }
 
@@ -549,7 +590,6 @@
       const grandTotal = subtotal + SHIPPING_FEE;
       const orderedItems = [...cart];
 
-      // Send order details to Google Sheet & Email
       await postToSheet({
         action: 'deduct_cart',
         orderId: orderId,
@@ -564,7 +604,6 @@
         items: orderedItems.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price }))
       });
 
-      // Populate Receipt Modal
       document.getElementById('recOrderId').textContent = `Order #${orderId}`;
       document.getElementById('recDate').textContent = new Date().toLocaleString('en-GB');
       document.getElementById('recName').textContent = name;
@@ -581,7 +620,6 @@
         </div>
       `).join('');
 
-      // Reset Cart & Show Receipt
       cart = [];
       saveCart();
       toggleCart();
