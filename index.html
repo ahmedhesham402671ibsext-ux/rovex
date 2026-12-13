@@ -64,7 +64,6 @@
     <section class="relative overflow-hidden py-14 sm:py-20 border-b border-slate-800/60">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(0,210,255,0.16),transparent_55%)]"></div>
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-        <!-- Hero Brand Logo -->
         <div class="mb-6 flex justify-center">
           <img src="logo.jpg" alt="ROVEX Men's Accessories" class="w-32 h-32 sm:w-40 sm:h-40 rounded-full object-cover border-2 border-cyan-400/80 neon-glow shadow-2xl" />
         </div>
@@ -136,7 +135,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
       <div>
         <h2 class="text-3xl font-bold text-white">ROVEX Inventory Manager</h2>
-        <p class="text-slate-400 text-sm mt-1">Edit prices, offers, descriptions, or stock live — press Enter or click outside any box to save.</p>
+        <p class="text-slate-400 text-sm mt-1">Edit prices, offers, descriptions, or stock live — stock automatically deducts with every customer order.</p>
       </div>
       <button onclick="loadProducts()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 text-sm font-medium border border-slate-700">
         ↻ Refresh Inventory
@@ -195,7 +194,7 @@
             <th class="p-4">Category</th>
             <th class="p-4">Price (EGP)</th>
             <th class="p-4">Old Price</th>
-            <th class="p-4">Stock</th>
+            <th class="p-4">Remaining Stock</th>
             <th class="p-4 text-center">Offer</th>
             <th class="p-4 text-right">Actions</th>
           </tr>
@@ -514,7 +513,7 @@
       renderProducts();
     }
 
-    // Admin Functions
+    // Admin Functions (Shows remaining stock clearly)
     function renderAdmin() {
       const tbody = document.getElementById('adminTableBody');
       document.getElementById('statTotalProducts').textContent = products.length;
@@ -523,6 +522,14 @@
 
       tbody.innerHTML = products.map(p => {
         const isOffer = p.offer === true || String(p.offer).toUpperCase() === 'TRUE';
+        const stockNum = Number(p.stock) || 0;
+        let stockStatusHtml = `<span class="text-[11px] text-emerald-400 font-semibold block mt-1">متبقي: ${stockNum} قطعة</span>`;
+        if (stockNum <= 0) {
+          stockStatusHtml = `<span class="text-[11px] text-rose-400 font-bold block mt-1">نفذت الكمية (0)</span>`;
+        } else if (stockNum <= 3) {
+          stockStatusHtml = `<span class="text-[11px] text-amber-400 font-bold block mt-1">تنبيه: باقي ${stockNum} فقط!</span>`;
+        }
+
         return `
         <tr class="hover:bg-slate-800/30">
           <td class="p-4 font-medium text-white max-w-xs">
@@ -542,7 +549,8 @@
             <input type="number" value="${p.old_price || ''}" placeholder="-" onchange="updateProduct('${p.id}', 'old_price', this.value ? Number(this.value) : '')" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 text-sm focus:border-cyan-500 outline-none" />
           </td>
           <td class="p-4">
-            <input type="number" value="${p.stock}" onchange="updateProduct('${p.id}', 'stock', Number(this.value))" class="w-20 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-400 font-bold text-sm focus:border-cyan-500 outline-none" />
+            <input type="number" value="${stockNum}" onchange="updateProduct('${p.id}', 'stock', Number(this.value))" class="w-20 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-400 font-bold text-sm focus:border-cyan-500 outline-none" />
+            ${stockStatusHtml}
           </td>
           <td class="p-4 text-center">
             <input type="checkbox" ${isOffer ? 'checked' : ''} onchange="updateProduct('${p.id}', 'offer', this.checked)" class="w-5 h-5 accent-cyan-500 cursor-pointer" title="Toggle Offer" />
@@ -752,6 +760,7 @@
       document.getElementById('storeView').classList.toggle('hidden', isAdmin);
       document.getElementById('adminView').classList.toggle('hidden', !isAdmin);
       document.getElementById('exitAdminBtn').classList.toggle('hidden', !isAdmin);
+      if (isAdmin) loadProducts();
     }
 
     function exitAdmin() {
