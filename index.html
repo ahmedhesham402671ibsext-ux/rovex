@@ -46,8 +46,8 @@
       </nav>
 
       <div class="flex items-center gap-4">
-        <button id="exitAdminBtn" onclick="lockAndExitAdmin()" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-400 border border-cyan-500/30 transition">
-          🔒 Lock & Exit Store
+        <button id="exitAdminBtn" onclick="lockAdmin()" class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-400 border border-cyan-500/30 transition">
+          🔒 Lock Dashboard
         </button>
         <button id="storeCartBtn" onclick="toggleCart()" class="relative p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition">
           <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -830,9 +830,10 @@
       }
     }
 
-    function lockAndExitAdmin() {
+    function lockAdmin() {
       sessionStorage.removeItem('rovex_admin_auth');
-      exitAdmin();
+      checkRoute();
+      showToast('Dashboard Locked 🔒');
     }
 
     function exitAdmin() {
